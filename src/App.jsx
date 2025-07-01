@@ -25,6 +25,8 @@ import FaceVerificationWrapper from "./components/Auth/FaceVerificationWrapper";
 function AppContent() {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const { employees } = useSelector((state) => state.employees);
+
   const { showBirthdayModal } = useSelector((state) => state.employees);
 
   useEffect(() => {

@@ -16,13 +16,13 @@ export const fetchLeaves = createAsyncThunk("leaves/fetchAll", async (_, { rejec
     const res = await axios.get(`${BASE_URL}/leaves`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    console.log(res.data);
-    
+    // console.log(res.data.data);
+
     return res.data.data;
   } catch (err) {
     toast.error("Failed to fetch leaves");
     console.log(err);
-    
+
     return rejectWithValue(err.response?.data || "Fetch failed");
   }
 });

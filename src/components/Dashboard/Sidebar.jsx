@@ -300,10 +300,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             {/* Header */}
             <div className="flex items-center justify-between h-16 sm:h-20 px-4 sm:px-6 border-b border-white/10">
               <div className="flex items-center space-x-3 sm:space-x-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl animate-pulse">
-                  <span className="text-white font-extrabold text-lg tracking-widest">
-                    EMS
-                  </span>
+                <div className="w-12 h-12 bg-white-to-br from-cyan-500 via-blue-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl animate-pulse">
+                  <img src="https://saturnxdigital.com/SaturnXDigitalLogo_Transparent.png" alt="" />
                 </div>
                 <div>
                   <h1 className="font-bold text-xl sm:text-2xl">Saturn-X</h1>

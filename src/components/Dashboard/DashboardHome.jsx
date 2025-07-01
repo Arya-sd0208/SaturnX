@@ -1,6 +1,6 @@
 "use client";
-import React, { useEffect } from "react";
-import { useSelector } from "react-redux";
+import React, { useEffect, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { motion } from "framer-motion";
 import {
   UsersIcon,
@@ -9,30 +9,53 @@ import {
   CurrencyDollarIcon,
 } from "@heroicons/react/24/outline";
 import DashboardChart from "./DashboardChart";
+import { getAllEmployees } from "../../store/slices/employeeSlice";
+import { fetchLeaves } from "../../store/slices/leaveSlice";
+import { fetchAttendanceRecords } from "../../store/slices/attendanceSlice";
 
 const DashboardHome = () => {
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
-  const { employees } = useSelector((state) => state.employees);
+  const { employees, loading } = useSelector((state) => state.employees);
   const { attendanceRecords } = useSelector((state) => state.attendance);
+  const { leaves } = useSelector((state) => state.leaves);
   const { darkMode } = useSelector((state) => state.theme);
 
   useEffect(() => {
-    console.log("Current User:", employees.filter((emp) => emp.role === "employee").length);
+    if (user?.role === "admin" || user?.role === "manager") {
+      dispatch(getAllEmployees());
+      dispatch(fetchLeaves());
+      dispatch(fetchAttendanceRecords());
+    }
+  }, [dispatch, user?.role]);
+
+  const activeEmployees = useMemo(() => {
+    return employees.filter((emp) => emp?.status === "active");
   }, [employees]);
 
+  // useEffect(() => {
+  //   console.log("Fetched Employees in Dashboard:", employees);
+
+  //   console.log("Fetched Leaves in Dashboard:", leaves);
+  // }, [employees, leaves]);
+
   const stats = [
-    {
-      name: "Active Employees",
-      value: employees.filter((emp) => emp.role === "employee").length,
-      icon: UsersIcon,
-      gradient: "from-emerald-500 via-teal-500 to-cyan-500",
-      bgGradient: "from-emerald-50 to-teal-50",
-      darkBgGradient: "from-emerald-900/20 to-teal-900/20",
-      iconColor: "text-emerald-600 dark:text-emerald-400",
-    },
+    ...(user?.role === "admin" || user?.role === "manager"
+      ? [
+          {
+            name: "Active Employees",
+            value: activeEmployees.length,
+            icon: UsersIcon,
+            gradient: "from-emerald-500 via-teal-500 to-cyan-500",
+            bgGradient: "from-emerald-50 to-teal-50",
+            darkBgGradient: "from-emerald-900/20 to-teal-900/20",
+            iconColor: "text-emerald-600 dark:text-emerald-400",
+          },
+        ]
+      : []),
     {
       name: "Leave Applications",
-      value: employees.filter((emp) => emp.status === "on_leave").length,
+      value: leaves.length || 0,
       icon: DocumentTextIcon,
       gradient: "from-blue-500 via-indigo-500 to-purple-500",
       bgGradient: "from-blue-50 to-indigo-50",
@@ -41,10 +64,11 @@ const DashboardHome = () => {
     },
     {
       name: "Attendance Today",
-      value: attendanceRecords.filter((record) => {
-        const today = new Date().toISOString().split("T")[0];
-        return record.date === today;
-      }).length,
+      // value: attendanceRecords.filter((record) => {
+      //   const today = new Date().toISOString().split("T")[0];
+      //   return record.date === today;
+      // }).length,
+      value: attendanceRecords.length,
       icon: ClockIcon,
       gradient: "from-amber-500 via-orange-500 to-red-500",
       bgGradient: "from-amber-50 to-orange-50",

@@ -355,7 +355,7 @@ const LeavesPage = () => {
                     darkMode
                       ? "border-gray-700 hover:bg-gray-700/20"
                       : "border-gray-200 hover:bg-gray-50"
-                  }`}
+                  } text-gary-600 ${darkMode ? "text-white" : "text-gray-900"}`}
                 >
                   <td className="py-3 px-5">{leave.employeeName}</td>
                   <td className="py-3 px-5">{leave.reason}</td>
@@ -364,7 +364,7 @@ const LeavesPage = () => {
                   <td className="py-3 px-5">{duration} days</td>
                   <td className="py-3 px-5">
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      className={`px-3 py-2 rounded-full text-xs font-semibold ${
                         leave.status === "approved"
                           ? "bg-green-500 text-white"
                           : leave.status === "pending"
