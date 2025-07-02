@@ -211,7 +211,7 @@
 // export default LeavesPage;
 
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { motion } from "framer-motion";
 import moment from "moment";
@@ -231,48 +231,79 @@ import LeaveModal from "../Modals/LeaveModel";
 import { toast } from "react-toastify";
 
 const LeavesPage = () => {
-  const [showModal, setShowModal] = useState(false);
-  const [editingLeave, setEditingLeave] = useState(null);
-  const { leaves } = useSelector((state) => state.leaves);
+  const [showModal, setShowModal] = React.useState(false);
+  const [editingLeave, setEditingLeave] = React.useState(null);
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { darkMode } = useSelector((state) => state.theme);
-  const dispatch = useDispatch();
+  const { leaves, loading, error } = useSelector((state) => state.leaves);
+
+  // Filter leaves based on user role
+  const filteredLeaves = user.role === "admin" || user.role === "manager" 
+    ? leaves 
+    : leaves.filter(leave => leave.employeeName === user.name);
 
   useEffect(() => {
     dispatch(fetchLeaves());
   }, [dispatch]);
 
   const handleAddLeave = () => {
-    setEditingLeave(null);
+    if (user.role === "employee") {
+      setEditingLeave({
+        employeeName: user.name,
+        leaveType: "",
+        startDate: "",
+        endDate: "",
+        reason: "",
+        status: "pending"
+      });
+    } else {
+      setEditingLeave(null);
+    }
     setShowModal(true);
   };
 
   const handleEditLeave = (leave) => {
     if (user.role === "admin" || user.role === "manager") {
+      // Additional check if manager is trying to approve their own leave
+      if (user.role === "manager" && leave.employeeName === user.name) {
+        toast.warning("You cannot approve your own leave request. Please contact admin.");
+        return;
+      }
       setEditingLeave(leave);
       setShowModal(true);
+    } else if (leave.employeeName === user.name) {
+      // Employees can edit their own leaves (except status)
+      const editableLeave = { ...leave };
+      delete editableLeave.status; // Remove status to prevent editing
+      setEditingLeave(editableLeave);
+      setShowModal(true);
     } else {
-      toast.warning("You are not authorized to edit leave status.");
+      toast.warning("You are not authorized to edit this leave.");
     }
   };
 
-  const handleDeleteLeave = (id) => {
-    if (window.confirm("Are you sure you want to delete this leave request?")) {
-      dispatch(deleteLeave(id));
-      toast.success("Leave deleted successfully");
+  const handleDeleteLeave = (leave) => {
+    if (user.role === "admin" || user.role === "manager" || leave.employeeName === user.name) {
+      if (window.confirm("Are you sure you want to delete this leave request?")) {
+        dispatch(deleteLeave(leave._id));
+      }
+    } else {
+      toast.warning("You can only delete your own leave requests");
     }
   };
 
   const handleSaveLeave = (leaveData) => {
     if (editingLeave) {
       dispatch(updateLeave({ ...leaveData, id: editingLeave._id }));
-      toast.success("Leave updated successfully!");
     } else {
       dispatch(addLeave(leaveData));
-      toast.success("Leave added successfully!");
     }
     setShowModal(false);
   };
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>Error: {error}</div>;
 
   return (
     <div className="space-y-8 px-4 md:px-8 lg:px-12 pb-10">
@@ -288,7 +319,7 @@ const LeavesPage = () => {
             🗓️ Leaves Management
           </h1>
           <p className={`${darkMode ? "text-gray-300" : "text-gray-600"}`}>
-            Manage employee leave requests
+            {filteredLeaves.length} {user.role === "employee" ? "your" : "total"} requests
           </p>
         </div>
         <motion.button
@@ -320,7 +351,7 @@ const LeavesPage = () => {
                 Leave Requests
               </h2>
               <p className={`${darkMode ? "text-gray-300" : "text-gray-600"}`}>
-                {leaves.length} total requests
+                Showing {filteredLeaves.length} {user.role === "employee" ? "your" : ""} requests
               </p>
             </div>
           </div>
@@ -340,7 +371,7 @@ const LeavesPage = () => {
             </tr>
           </thead>
           <tbody>
-            {leaves.map((leave, index) => {
+            {filteredLeaves.map((leave, index) => {
               const start = moment(leave.startDate);
               const end = moment(leave.endDate);
               const duration = end.diff(start, "days") + 1;
@@ -355,7 +386,7 @@ const LeavesPage = () => {
                     darkMode
                       ? "border-gray-700 hover:bg-gray-700/20"
                       : "border-gray-200 hover:bg-gray-50"
-                  } text-gary-600 ${darkMode ? "text-white" : "text-gray-900"}`}
+                  }`}
                 >
                   <td className="py-3 px-5">{leave.employeeName}</td>
                   <td className="py-3 px-5">{leave.reason}</td>
@@ -364,7 +395,7 @@ const LeavesPage = () => {
                   <td className="py-3 px-5">{duration} days</td>
                   <td className="py-3 px-5">
                     <span
-                      className={`px-3 py-2 rounded-full text-xs font-semibold ${
+                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
                         leave.status === "approved"
                           ? "bg-green-500 text-white"
                           : leave.status === "pending"
@@ -377,23 +408,30 @@ const LeavesPage = () => {
                   </td>
                   <td className="py-3 px-5">
                     <div className="flex space-x-2">
-                      {(user.role === "admin" || user.role === "manager") && (
-                        <>
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            onClick={() => handleEditLeave(leave)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg"
-                          >
-                            <PencilIcon className="w-4 h-4" />
-                          </motion.button>
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            onClick={() => handleDeleteLeave(leave._id)}
-                            className="p-1.5 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg"
-                          >
-                            <TrashIcon className="w-4 h-4" />
-                          </motion.button>
-                        </>
+                      {/* Edit button - admin/manager or leave owner */}
+                      {(user.role === "admin" || 
+                        user.role === "manager" || 
+                        leave.employeeName === user.name) && (
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          onClick={() => handleEditLeave(leave)}
+                          className="p-1.5 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg"
+                        >
+                          <PencilIcon className="w-4 h-4" />
+                        </motion.button>
+                      )}
+                      
+                      {/* Delete button - admin/manager or leave owner */}
+                      {(user.role === "admin" || 
+                        user.role === "manager" || 
+                        leave.employeeName === user.name) && (
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          onClick={() => handleDeleteLeave(leave)}
+                          className="p-1.5 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg"
+                        >
+                          <TrashIcon className="w-4 h-4" />
+                        </motion.button>
                       )}
                     </div>
                   </td>
@@ -411,6 +449,7 @@ const LeavesPage = () => {
           onSave={handleSaveLeave}
           leave={editingLeave}
           userRole={user.role}
+          userName={user.name}
         />
       )}
     </div>
