@@ -101,6 +101,8 @@ export const fetchAttendanceRecords = createAsyncThunk(
   "attendance/fetchRecords",
   async (employeeId, { rejectWithValue }) => {
     try {
+      console.log(employeeId);
+      
       const response = await axios.get(`https://rwt-emp-backend.onrender.com/admin/attendance/records/${employeeId}`,
         {
           headers: {

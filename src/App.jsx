@@ -80,11 +80,11 @@ function AppContent() {
 
 function App() {
   return (
-    <Provider store={store}>
+    // <Provider store={store}>
       <Router>
         <AppContent />
       </Router>
-    </Provider>
+    // </Provider>
   );
 }
 

@@ -11,6 +11,7 @@ import {
 import {
   getAllEmployees,
   deleteEmployeeAPI,
+  addEmployee,
 } from "../../store/slices/employeeSlice";
 import EmployeeModal from "../Modals/EmployeeModal";
 import { toast } from "react-toastify";
@@ -25,17 +26,28 @@ const EmployeeList = () => {
   const { user } = useSelector((state) => state.auth);
   const { darkMode } = useSelector((state) => state.theme);
 
+
+  console.log(employees);
+  
   const canManageEmployees = user?.role === "admin" || user?.role === "manager";
 
   useEffect(() => {
     dispatch(getAllEmployees());
   }, [dispatch]);
 
-  const filteredEmployees = employees?.filter((emp) =>
-    [emp?.name, emp?.email, emp?.department].some((field) =>
-      field?.toLowerCase().includes(searchTerm.toLowerCase())
+  // const filteredEmployees = employees?.filter((emp) =>
+  //   [emp?.name, emp?.email, emp?.department].some((field) =>
+  //     field?.toLowerCase().includes(searchTerm.toLowerCase())
+  //   )
+  // );
+
+  const filteredEmployees = Array.isArray(employees)
+  ? employees.filter((emp) =>
+      [emp?.name, emp?.email, emp?.department].some((field) =>
+        field?.toLowerCase().includes(searchTerm.toLowerCase())
+      )
     )
-  );
+  : [];
 
   const handleEditEmployee = (emp) => {
     setEditingEmployee(emp);
@@ -193,12 +205,20 @@ const EmployeeList = () => {
         ))}
       </div>
 
-      {/* Desktop Table View (reuse your existing table layout if needed) */}
-
       {showModal && (
         <EmployeeModal
           isOpen={showModal}
           onClose={() => setShowModal(false)}
+          onSave={(newEmployee) => {
+            if (editingEmployee) {
+              dispatch(updateEmployee(newEmployee));
+            } else {
+              dispatch(addEmployee(newEmployee));
+            }
+            toast.success(
+              `Employee ${editingEmployee ? "updated" : "added"} successfully!`
+            );
+          }}
           employee={editingEmployee}
         />
       )}

@@ -4,9 +4,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { motion } from "framer-motion";
 import {
   UsersIcon,
-  ClockIcon,
+  UserGroupIcon,
   DocumentTextIcon,
-  CurrencyDollarIcon,
+  UserMinusIcon,
 } from "@heroicons/react/24/outline";
 import DashboardChart from "./DashboardChart";
 import { getAllEmployees } from "../../store/slices/employeeSlice";
@@ -25,7 +25,7 @@ const DashboardHome = () => {
     if (user?.role === "admin" || user?.role === "manager") {
       dispatch(getAllEmployees());
       dispatch(fetchLeaves());
-      dispatch(fetchAttendanceRecords());
+      // dispatch(fetchAttendanceRecords());
     }
   }, [dispatch, user?.role]);
 
@@ -43,7 +43,7 @@ const DashboardHome = () => {
     ...(user?.role === "admin" || user?.role === "manager"
       ? [
           {
-            name: "Active Employees",
+            name: "Total Employees",
             value: activeEmployees.length,
             icon: UsersIcon,
             gradient: "from-emerald-500 via-teal-500 to-cyan-500",
@@ -69,16 +69,16 @@ const DashboardHome = () => {
       //   return record.date === today;
       // }).length,
       value: attendanceRecords.length,
-      icon: ClockIcon,
+      icon: UserGroupIcon,
       gradient: "from-amber-500 via-orange-500 to-red-500",
       bgGradient: "from-amber-50 to-orange-50",
       darkBgGradient: "from-amber-900/20 to-orange-900/20",
       iconColor: "text-amber-600 dark:text-amber-400",
     },
     {
-      name: "Expense Requests",
+      name: "Absent Today",
       value: 0,
-      icon: CurrencyDollarIcon,
+      icon: UserMinusIcon,
       gradient: "from-pink-500 via-rose-500 to-red-500",
       bgGradient: "from-pink-50 to-rose-50",
       darkBgGradient: "from-pink-900/20 to-rose-900/20",
