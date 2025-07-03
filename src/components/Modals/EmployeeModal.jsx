@@ -647,31 +647,31 @@ const EmployeeModal = ({ isOpen, onClose, employee }) => {
                     </select>
                   </div>
 
-                  {(formData.role === "admin" ||
-                    formData.role === "manager") && (
-                    <div className="mt-2">
-                      <label
-                        className={`block text-sm font-medium mb-1 ${
-                          darkMode ? "text-gray-300" : "text-gray-700"
-                        }`}
-                      >
-                        🕵️ Secret Key
-                      </label>
-                      <input
-                        type="text"
-                        name="secretKey"
-                        value={formData.secretKey}
-                        onChange={handleChange}
-                        className={`w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border text-sm ${
-                          darkMode
-                            ? "bg-gray-800/50 border-gray-600/50 text-white placeholder-gray-400"
-                            : "bg-white/80 border-gray-300/50 text-gray-900 placeholder-gray-500"
-                        } focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300`}
-                        placeholder="Enter secret key"
-                        required
-                      />
-                    </div>
-                  )}
+                  {!employee && (formData.role === "admin" || formData.role === "manager") && (
+              <div className="mt-2">
+                <label
+                  className={`block text-sm font-medium mb-1 ${
+                    darkMode ? "text-gray-300" : "text-gray-700"
+                  }`}
+                >
+                  🕵️ Secret Key
+                </label>
+                <input
+                  type="text"
+                  name="secretKey"
+                  value={formData.secretKey}
+                  onChange={handleChange}
+                  className={`w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border text-sm ${
+                    darkMode
+                      ? "bg-gray-800/50 border-gray-600/50 text-white placeholder-gray-400"
+                      : "bg-white/80 border-gray-300/50 text-gray-900 placeholder-gray-500"
+                  } focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300`}
+                  placeholder="Enter secret key"
+                  required
+                />
+              </div>
+            )}
+
 
                   {/* Password (only for new employees) */}
                   {!employee && (

@@ -190,6 +190,23 @@ const FeedView = () => {
     toast.success("💬 Comment added!");
   };
 
+  // In fetchPosts thunk
+  console.log("API Response:", response.data);
+  console.log("Data structure:", {
+    hasData: !!response.data.data,
+    isArray: Array.isArray(response.data.data),
+    firstItem: response.data.data?.[0],
+  });
+
+  // In FeedView component
+  useEffect(() => {
+    console.log("Posts in component:", {
+      posts,
+      firstPost: posts?.[0],
+      firstPostMedia: posts?.[0]?.media,
+    });
+  }, [posts]);
+
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Header */}
@@ -448,9 +465,10 @@ const FeedView = () => {
                     </p>
                   </div>
                 </div>
+                {console.log("Post media:", post.media)}
 
                 {/* Media Display */}
-                {post.media && (
+                {/* {post.media && (
                   <div className="mt-4 rounded-lg overflow-hidden">
                     <img
                       src={post.media}
@@ -458,7 +476,24 @@ const FeedView = () => {
                       className="w-full max-h-96 object-contain rounded-lg"
                     />
                   </div>
+                )} */}
+
+                {post.media?.url && (
+                  <div className="mt-4 rounded-lg overflow-hidden">
+                    {post.media.type.startsWith("image/") ? (
+                      <img
+                        src={post.media.url}
+                        alt="Post media"
+                        className="w-full max-h-96 object-contain rounded-lg"
+                      />
+                    ) : (
+                      <video controls className="w-full max-h-96">
+                        <source src={post.media.url} type={post.media.type} />
+                      </video>
+                    )}
+                  </div>
                 )}
+
                 {/* Post Actions */}
                 <div className="flex items-center justify-between pt-4 border-t border-gray-200/20 dark:border-gray-700/30">
                   <div className="flex items-center space-x-6">
@@ -489,7 +524,7 @@ const FeedView = () => {
                     >
                       <ChatBubbleOvalLeftIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                       <span className="font-semibold text-sm sm:text-base">
-                        {post.comments.length}
+                        {post.comments}
                       </span>
                     </div>
                   </div>

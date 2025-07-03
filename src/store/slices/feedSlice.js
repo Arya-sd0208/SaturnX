@@ -64,11 +64,7 @@ export const createPost = createAsyncThunk(
           timeout: 10000
         }
       );
-      console.log('Post data:', {
-        title: typeof postData.title,
-        content: typeof postData.content,
-        media: postData.media ? typeof postData.media : 'none'
-      });
+      console.log('Create post response:', response.data);
 
       return response.data.data || response.data;
     } catch (error) {
@@ -121,8 +117,13 @@ const feedSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchPosts.fulfilled, (state, action) => {
-        state.posts = Array.isArray(action.payload) ? action.payload : [];
+        state.posts = Array.isArray(action.payload) ? action.payload.map(post => ({
+          ...post,
+          id: post._id, // Ensure we have an id field
+          media: post.media || null // Ensure media is properly structured
+        })) : [];
         state.status = 'succeeded';
+        state.loading = false;
       })
       .addCase(fetchPosts.rejected, (state, action) => {
         state.loading = false;
