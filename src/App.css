@@ -361,4 +361,4 @@ html {
 /* Prevent fixed position issues on iOS */
 .ios-fixed-fix {
   -webkit-transform: translateZ(0);
-} */
+} 

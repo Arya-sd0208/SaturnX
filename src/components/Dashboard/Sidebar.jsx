@@ -199,7 +199,6 @@
 
 // export default Sidebar;
 
-
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
@@ -301,7 +300,10 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             <div className="flex items-center justify-between h-16 sm:h-20 px-4 sm:px-6 border-b border-white/10">
               <div className="flex items-center space-x-3 sm:space-x-4">
                 <div className="w-12 h-12 bg-white-to-br from-cyan-500 via-blue-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl animate-pulse">
-                  <img src="https://saturnxdigital.com/SaturnXDigitalLogo_Transparent.png" alt="" />
+                  <img
+                    src="https://saturnxdigital.com/SaturnXDigitalLogo_Transparent.png"
+                    alt=""
+                  />
                 </div>
                 <div>
                   <h1 className="font-bold text-xl sm:text-2xl">Saturn-X</h1>
@@ -330,9 +332,12 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                       onClick={(e) => {
                         if (item.requiresFaceVerification) {
                           e.preventDefault();
-                          navigate("/dashboard/verify-face", {
+                          navigate("/dashboard/attendance", {
                             state: { redirectTo: item.path },
                           });
+                          // navigate("/dashboard/verify-face", {
+                          //   state: { redirectTo: item.path },
+                          // });
                           if (isMobile) setIsOpen(false);
                         } else {
                           if (isMobile) setIsOpen(false);

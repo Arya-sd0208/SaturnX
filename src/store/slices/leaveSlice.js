@@ -6,8 +6,8 @@
 // const token = localStorage.getItem("token");
 
 // // Base API
-// const BASE_URL = "https://rwt-emp-backend.onrender.com/admin";
-// // const BASE_URL = "http://localhost:8000/admin";
+// const BASE_URL = "http://localhost:8000/api";
+// // const BASE_URL = "http://localhost:8000/api";
 
 
 // // Thunks
@@ -36,7 +36,7 @@
 //       const userName = state.auth.user.name;
 
 //       let url = `${BASE_URL}/leaves`;
-      
+
 //       // For employees, fetch only their own leaves
 //       if (userRole === "employee") {
 //         url = `${BASE_URL}/leaves?employeeName=${userName}`;
@@ -89,7 +89,7 @@
 //     try {
 //       const state = getState();
 //       const userRole = state.auth.user.role;
-      
+
 //       // Additional validation for manager trying to approve their own leave
 //       if (userRole === 'manager') {
 //         const leave = state.leaves.leaves.find(l => l._id === id);
@@ -188,7 +188,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 
 const token = localStorage.getItem("token");
-const BASE_URL = "https://rwt-emp-backend.onrender.com/admin";
+const BASE_URL = "http://localhost:8000/api";
 
 export const fetchLeaves = createAsyncThunk(
   "leaves/fetchAll",
@@ -199,7 +199,7 @@ export const fetchLeaves = createAsyncThunk(
       const userName = state.auth.user.name;
 
       let url = `${BASE_URL}/leaves`;
-      
+
       if (userRole === "employee") {
         url = `${BASE_URL}/leaves?employeeName=${userName}`;
       }
@@ -207,8 +207,21 @@ export const fetchLeaves = createAsyncThunk(
       const res = await axios.get(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
+
+      console.log("🚀 Fetch Leaves :", res.data.data);
+
       return res.data.data;
     } catch (err) {
+      console.log("🚀 ~ fetchLeaves ~ error:", err);
+
+      // if (err.response.data.message === "Token expired" || err.response.statusText === "Unauthorized") {
+
+      //   toast.error("Session expired. Please log in again.");
+
+      //   setTimeout(() => {
+      //     window.location.href = "/login";
+      //   }, 3000);
+      // }
       toast.error("Failed to fetch leaves");
       return rejectWithValue(err.response?.data || "Fetch failed");
     }
@@ -233,8 +246,8 @@ export const addLeave = createAsyncThunk(
       }
 
       // For admin/manager, validate manual entries
-      if ((user.role === "admin" || user.role === "manager") && 
-          !leaveData.isManualEntry && !leaveData.employeeId) {
+      if ((user.role === "admin" || user.role === "manager") &&
+        !leaveData.isManualEntry && !leaveData.employeeId) {
         throw new Error("Please select an employee or mark as manual entry");
       }
 

@@ -19,7 +19,7 @@ const LeaveModel = ({ isOpen, onClose, onSave, leave, userRole, user }) => {
 
   // Fetch employees for admin/manager
   useEffect(() => {
-    const BASE_URL = "https://rwt-emp-backend.onrender.com/admin";
+    const BASE_URL = "http://localhost:8000/api";
     const token = localStorage.getItem("token");
 
     if ((userRole === "admin" || userRole === "manager") && !leave) {

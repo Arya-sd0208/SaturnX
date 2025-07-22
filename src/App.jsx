@@ -40,10 +40,10 @@ function AppContent() {
       <AnimatePresence mode="wait">
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route
+          {/* <Route
             path="/dashboard/verify-face"
             element={<FaceVerificationWrapper />}
-          />
+          /> */}
 
           <Route
             path="/dashboard/*"
@@ -81,9 +81,9 @@ function AppContent() {
 function App() {
   return (
     // <Provider store={store}>
-      <Router>
-        <AppContent />
-      </Router>
+    <Router>
+      <AppContent />
+    </Router>
     // </Provider>
   );
 }

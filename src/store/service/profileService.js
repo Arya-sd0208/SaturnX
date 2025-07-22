@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'https://rwt-emp-backend.onrender.com/admin/users/profile';
+const API_URL = 'http://localhost:8000/api/users/profile';
 
 // Update user profile
 const updateProfile = async (profileData) => {

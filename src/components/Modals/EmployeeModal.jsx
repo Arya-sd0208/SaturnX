@@ -1,207 +1,3 @@
-// import React, { useState, useEffect, useRef } from "react";
-// import { useSelector, useDispatch } from "react-redux";
-// import { motion, AnimatePresence } from "framer-motion";
-// import {
-//   XMarkIcon,
-//   UserPlusIcon,
-//   PencilIcon,
-//   UserIcon,
-// } from "@heroicons/react/24/outline";
-// import {
-//   uploadProfilePicture,
-//   updateEmployeeAPI,
-//   createEmployeeAPI,
-//   resetError,
-// } from "../../store/slices/employeeSlice";
-// import { toast } from "react-toastify";
-
-// const EmployeeModal = ({ isOpen, onClose, employee }) => {
-//   const dispatch = useDispatch();
-//   const { user } = useSelector((state) => state.auth);
-//   const { darkMode } = useSelector((state) => state.theme);
-//   const { loading, uploadLoading, error } = useSelector(
-//     (state) => state.employees
-//   );
-
-//   const [formData, setFormData] = useState({
-//     name: "",
-//     email: "",
-//     password: "",
-//     role: "employee",
-//     phone: "",
-//     department: "",
-//     birthday: "",
-//     status: "active",
-//     profilePic: "",
-//     secretKey: "",
-//   });
-
-//   const [previewImage, setPreviewImage] = useState("");
-//   const fileInputRef = useRef(null);
-//   const [isMobile, setIsMobile] = useState(window.innerWidth < 640);
-//   const canAdmin = user?.role === "admin";
-
-//   // Handle window resize
-//   useEffect(() => {
-//     const handleResize = () => {
-//       setIsMobile(window.innerWidth < 640);
-//     };
-//     window.addEventListener("resize", handleResize);
-//     return () => window.removeEventListener("resize", handleResize);
-//   }, []);
-
-//   // Initialize form data
-//   useEffect(() => {
-//     if (employee) {
-//       setFormData({
-//         name: employee.name,
-//         email: employee.email,
-//         role: employee.role,
-//         phone: employee.phone,
-//         department: employee.department || "",
-//         birthday: employee.birthday || "",
-//         status: employee.status || "active",
-//         profilePic: employee.profilePic || "",
-//         password: "",
-//       });
-//       setPreviewImage(employee.profilePic || "");
-//     } else {
-//       setFormData({
-//         name: "",
-//         email: "",
-//         password: "",
-//         role: "employee",
-//         phone: "",
-//         department: "",
-//         birthday: "",
-//         status: "active",
-//         profilePic: "",
-//       });
-//       setPreviewImage("");
-//     }
-//     dispatch(resetError());
-//   }, [employee, isOpen, dispatch]);
-
-//   // Handle file upload
-//   const handleFileChange = (e) => {
-//     const file = e.target.files[0];
-//     if (!file) return;
-
-//     // Validate file
-//     if (!file.type.match("image.*")) {
-//       toast.error("Please select an image file (JPEG, PNG)");
-//       return;
-//     }
-//     if (file.size > 5 * 1024 * 1024) {
-//       toast.error("Image size should be less than 5MB");
-//       return;
-//     }
-
-//     // Create preview
-//     const reader = new FileReader();
-//     reader.onloadend = () => setPreviewImage(reader.result);
-//     reader.readAsDataURL(file);
-
-//     // For existing employees, upload immediately
-//     if (employee?._id) {
-//       dispatch(uploadProfilePicture({ userId: employee._id, file }));
-//     } else {
-//       // For new employees, store the file to upload with the form
-//       setFormData((prev) => ({ ...prev, profilePic: file }));
-//     }
-//   };
-
-//   // Handle form submission
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-
-//     // Validation
-//     if (
-//       !formData.name ||
-//       !formData.email ||
-//       !formData.phone ||
-//       !formData.role ||
-//       !formData.department
-//     ) {
-//       toast.error("All fields are required");
-//       return;
-//     }
-
-//     if (!employee && !formData.password) {
-//       toast.error("Password is required");
-//       return;
-//     }
-
-//     try {
-//       const dataToSend = {
-//         ...formData,
-//         ...(!employee && { password: formData.password }),
-//       };
-
-//       // Remove password if empty for updates
-//       if (employee && !formData.password) {
-//         delete dataToSend.password;
-//       }
-
-//       // Remove file object if it exists (handled separately)
-//       if (dataToSend.profilePic instanceof File) {
-//         delete dataToSend.profilePic;
-//       }
-
-//       if (employee) {
-//         await dispatch(
-//           updateEmployeeAPI({
-//             id: employee._id,
-//             data: dataToSend,
-//           })
-//         ).unwrap();
-//       } else {
-//         await dispatch(createEmployeeAPI(dataToSend)).unwrap();
-//       }
-
-//       onClose();
-//     } catch (error) {
-//       console.error("Error saving employee:", error);
-//     }
-//   };
-
-//   const handleChange = (e) => {
-//     setFormData({
-//       ...formData,
-//       [e.target.name]: e.target.value,
-//     });
-//   };
-
-//   return (
-//     <AnimatePresence>
-//       {isOpen && (
-//         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
-//           {/* Backdrop */}
-//           <motion.div
-//             initial={{ opacity: 0 }}
-//             animate={{ opacity: 1 }}
-//             exit={{ opacity: 0 }}
-//             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-//             onClick={onClose}
-//           />
-
-//           {/* Modal Content */}
-//           <motion.div
-//             initial={{ scale: 0.95, opacity: 0, y: 20 }}
-//             animate={{ scale: 1, opacity: 1, y: 0 }}
-//             exit={{ scale: 0.95, opacity: 0, y: 20 }}
-//             transition={{ type: "spring", stiffness: 300, damping: 25 }}
-//             className={`relative ${
-//               darkMode
-//                 ? "bg-gradient-to-br from-gray-900/95 to-slate-900/95 border-gray-700/50"
-//                 : "bg-gradient-to-br from-white/95 to-emerald-50/95 border-emerald-200/50"
-//             } rounded-xl sm:rounded-2xl p-4 sm:p-6 w-full max-w-md mx-2 sm:mx-4 shadow-2xl border backdrop-blur-xl overflow-y-auto`}
-//             style={{
-//               maxHeight: "90vh",
-//               margin: isMobile ? "0.5rem" : "1rem",
-//             }}
-//           >
-
 import React, { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
@@ -235,7 +31,7 @@ const EmployeeModal = ({ isOpen, onClose, employee }) => {
     phone: "",
     department: "",
     birthday: "",
-    status: "active",
+    status: "offline",
     profilePic: "",
     secretKey: "",
   });
@@ -262,7 +58,7 @@ const EmployeeModal = ({ isOpen, onClose, employee }) => {
         phone: employee.phone,
         department: employee.department || "",
         birthday: employee.birthday || "",
-        status: employee.status || "active",
+        status: employee.status || "offline",
         profilePic: employee.profilePic || "",
         password: "",
         secretKey: employee.secretKey || "",
@@ -277,7 +73,7 @@ const EmployeeModal = ({ isOpen, onClose, employee }) => {
         phone: "",
         department: "",
         birthday: "",
-        status: "active",
+        status: "offline",
         profilePic: "",
         secretKey: "",
       });
@@ -607,21 +403,29 @@ const EmployeeModal = ({ isOpen, onClose, employee }) => {
                       />
                     </div>
                     <div>
-                <label className={`block text-sm font-medium mb-1 ${darkMode ? "text-gray-300" : "text-gray-700"}`}>
-                  🎂 Birthday
-                </label>
-                <input
-                  type="date"
-                  name="birthday"
-                  value={formData.birthday ? new Date(formData.birthday).toISOString().split("T")[0] : ""}
-                  onChange={handleChange}
-                  className={`w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border text-sm ${
-                    darkMode
-                      ? "bg-gray-800/50 border-gray-600/50 text-white"
-                      : "bg-white/80 border-gray-300/50 text-gray-900"
-                  } focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300`}
-                />
-              </div>
+                      <label
+                        className={`block text-sm font-medium mb-1 ${darkMode ? "text-gray-300" : "text-gray-700"}`}
+                      >
+                        🎂 Birthday
+                      </label>
+                      <input
+                        type="date"
+                        name="birthday"
+                        value={
+                          formData.birthday
+                            ? new Date(formData.birthday)
+                                .toISOString()
+                                .split("T")[0]
+                            : ""
+                        }
+                        onChange={handleChange}
+                        className={`w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border text-sm ${
+                          darkMode
+                            ? "bg-gray-800/50 border-gray-600/50 text-white"
+                            : "bg-white/80 border-gray-300/50 text-gray-900"
+                        } focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300`}
+                      />
+                    </div>
                   </div>
 
                   {/* Status */}
@@ -642,36 +446,37 @@ const EmployeeModal = ({ isOpen, onClose, employee }) => {
                       } focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300`}
                     >
                       <option value="active">✅ Active</option>
-                      <option value="inactive">❌ Inactive</option>
-                      <option value="on_leave">🌴 On Leave</option>
+                      <option value="offline">🏢 Offline Mode</option>
+                      <option value="online">🏡 Online Mode</option>
                     </select>
                   </div>
 
-                  {!employee && (formData.role === "admin" || formData.role === "manager") && (
-              <div className="mt-2">
-                <label
-                  className={`block text-sm font-medium mb-1 ${
-                    darkMode ? "text-gray-300" : "text-gray-700"
-                  }`}
-                >
-                  🕵️ Secret Key
-                </label>
-                <input
-                  type="text"
-                  name="secretKey"
-                  value={formData.secretKey}
-                  onChange={handleChange}
-                  className={`w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border text-sm ${
-                    darkMode
-                      ? "bg-gray-800/50 border-gray-600/50 text-white placeholder-gray-400"
-                      : "bg-white/80 border-gray-300/50 text-gray-900 placeholder-gray-500"
-                  } focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300`}
-                  placeholder="Enter secret key"
-                  required
-                />
-              </div>
-            )}
-
+                  {!employee &&
+                    (formData.role === "admin" ||
+                      formData.role === "manager") && (
+                      <div className="mt-2">
+                        <label
+                          className={`block text-sm font-medium mb-1 ${
+                            darkMode ? "text-gray-300" : "text-gray-700"
+                          }`}
+                        >
+                          🕵️ Secret Key
+                        </label>
+                        <input
+                          type="text"
+                          name="secretKey"
+                          value={formData.secretKey}
+                          onChange={handleChange}
+                          className={`w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border text-sm ${
+                            darkMode
+                              ? "bg-gray-800/50 border-gray-600/50 text-white placeholder-gray-400"
+                              : "bg-white/80 border-gray-300/50 text-gray-900 placeholder-gray-500"
+                          } focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300`}
+                          placeholder="Enter secret key"
+                          required
+                        />
+                      </div>
+                    )}
 
                   {/* Password (only for new employees) */}
                   {!employee && (

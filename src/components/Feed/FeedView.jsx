@@ -191,12 +191,12 @@ const FeedView = () => {
   };
 
   // In fetchPosts thunk
-  console.log("API Response:", response.data);
-  console.log("Data structure:", {
-    hasData: !!response.data.data,
-    isArray: Array.isArray(response.data.data),
-    firstItem: response.data.data?.[0],
-  });
+  // console.log("API Response:", response.data);
+  // console.log("Data structure:", {
+  //   hasData: !!response.data.data,
+  //   isArray: Array.isArray(response.data.data),
+  //   firstItem: response.data.data?.[0],
+  // });
 
   // In FeedView component
   useEffect(() => {
