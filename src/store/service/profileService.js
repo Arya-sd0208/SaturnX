@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8000/api/users/profile';
+const API_URL = 'https://rwtempbackend-production.up.railway.app/api/users/profile';
 
 // Update user profile
 const updateProfile = async (profileData) => {

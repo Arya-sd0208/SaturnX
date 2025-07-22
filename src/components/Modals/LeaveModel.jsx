@@ -19,7 +19,7 @@ const LeaveModel = ({ isOpen, onClose, onSave, leave, userRole, user }) => {
 
   // Fetch employees for admin/manager
   useEffect(() => {
-    const BASE_URL = "http://localhost:8000/api";
+    const BASE_URL = "https://rwtempbackend-production.up.railway.app/api";
     const token = localStorage.getItem("token");
 
     if ((userRole === "admin" || userRole === "manager") && !leave) {

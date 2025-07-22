@@ -49,7 +49,7 @@ export const punchIn = createAsyncThunk(
   async (employeeId, { rejectWithValue }) => {
     try {
       console.log("Sending employeeId:", employeeId);
-      const response = await axios.post("http://localhost:8000/api/attendance/punch-in", { employeeId }, {
+      const response = await axios.post("https://rwtempbackend-production.up.railway.app/api/attendance/punch-in", { employeeId }, {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${localStorage.getItem("token")}`,
@@ -69,7 +69,7 @@ export const punchOut = createAsyncThunk(
   "attendance/punchOut",
   async (employeeId, { rejectWithValue }) => {
     try {
-      const response = await axios.post("http://localhost:8000/api/attendance/punch-out", { employeeId });
+      const response = await axios.post("https://rwtempbackend-production.up.railway.app/api/attendance/punch-out", { employeeId });
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response.data);
@@ -82,7 +82,7 @@ export const fetchTodayAttendance = createAsyncThunk(
   async (employeeId, { rejectWithValue }) => {
     try {
 
-      const response = await axios.get(`http://localhost:8000/api/attendance/today/${employeeId}`,
+      const response = await axios.get(`https://rwtempbackend-production.up.railway.app/api/attendance/today/${employeeId}`,
         {
           headers: {
             "Authorization": `Bearer ${localStorage.getItem("token")}`,
@@ -103,7 +103,7 @@ export const fetchAttendanceRecords = createAsyncThunk(
     try {
       console.log(employeeId);
       
-      const response = await axios.get(`http://localhost:8000/api/attendance/records/${employeeId}`,
+      const response = await axios.get(`https://rwtempbackend-production.up.railway.app/api/attendance/records/${employeeId}`,
         {
           headers: {
             "Authorization": `Bearer ${localStorage.getItem("token")}`,

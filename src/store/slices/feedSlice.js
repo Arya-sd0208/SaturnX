@@ -18,7 +18,7 @@ export const fetchPosts = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
 
-      const response = await axios.get("http://localhost:8000/api/feeds",
+      const response = await axios.get("https://rwtempbackend-production.up.railway.app/api/feeds",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -54,7 +54,7 @@ export const createPost = createAsyncThunk(
       }
 
       const response = await axios.post(
-        "http://localhost:8000/api/feed",
+        "https://rwtempbackend-production.up.railway.app/api/feed",
         formData,
         {
           headers: {
@@ -78,7 +78,7 @@ export const likePost = createAsyncThunk(
   "feeds/likePost",
   async (postId, { rejectWithValue }) => {
     try {
-      const response = await axios.put(`http://localhost:8000/api/feed/${postId}`);
+      const response = await axios.put(`https://rwtempbackend-production.up.railway.app/api/feed/${postId}`);
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response.data);
@@ -90,7 +90,7 @@ export const addComment = createAsyncThunk(
   "feeds/addComment",
   async ({ postId, comment }, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`http://localhost:8000/api/feed/comment/${postId}`, {
+      const response = await axios.post(`https://rwtempbackend-production.up.railway.app/api/feed/comment/${postId}`, {
         text: comment.content,
       });
       return { postId, comment: response.data };

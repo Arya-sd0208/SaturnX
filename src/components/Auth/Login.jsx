@@ -19,7 +19,7 @@ const Login = () => {
   const handleLogin = (e) => {
     e.preventDefault();
 
-    const response = axios.post("http://localhost:8000/auth/login", {
+    const response = axios.post("https://rwtempbackend-production.up.railway.app/auth/login", {
       email: credentials.email,
       password: credentials.password,
     });

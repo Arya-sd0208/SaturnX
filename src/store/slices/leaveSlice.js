@@ -6,8 +6,8 @@
 // const token = localStorage.getItem("token");
 
 // // Base API
-// const BASE_URL = "http://localhost:8000/api";
-// // const BASE_URL = "http://localhost:8000/api";
+// const BASE_URL = "https://rwtempbackend-production.up.railway.app/api";
+// // const BASE_URL = "https://rwtempbackend-production.up.railway.app/api";
 
 
 // // Thunks
@@ -188,7 +188,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 
 const token = localStorage.getItem("token");
-const BASE_URL = "http://localhost:8000/api";
+const BASE_URL = "https://rwtempbackend-production.up.railway.app/api";
 
 export const fetchLeaves = createAsyncThunk(
   "leaves/fetchAll",
