@@ -1,0 +1,122 @@
+[
+    {
+        "_id": "1",
+        "name": "Admin",
+        "email": "admin@gmail.com",
+        "password": "1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "ADMIN",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "2",
+        "name": "Arya Phunne",
+        "email": "aryaphunne.royaslwebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "3",
+        "name": "Sanika Jaunjal",
+        "email": "sanikajaunjal.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "4",
+        "name": "Tanush Parate",
+        "email": "tanushparate.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "5",
+        "name": "Joel Abraham",
+        "email": "joelabraham.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "6",
+        "name": "Aditi Ikhar",
+        "email": "aditiikhar.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "7",
+        "name": "Ayush Chaudhary",
+        "email": "ayushchaudhary.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "8",
+        "name": "Ahefaz Sheikh",
+        "email": "ahefazsheikh.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "9",
+        "name": "Kshreya",
+        "email": "royalswebtech.kshreya@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "10",
+        "name": "Mahalle",
+        "email": "mahalle.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "11",
+        "name": "Srujal",
+        "email": "srujal.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    },
+    {
+        "_id": "12",
+        "name": "Anuja",
+        "email": "anuja.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "phone": "",
+        "profilePic": "",
+        "role": "EMPLOYEE",
+        "createdAt": "2025-08-10T00:00:00Z"
+    }
+]

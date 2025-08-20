@@ -285,9 +285,9 @@ const DashboardChart = () => {
     // Example calculations - adjust based on your actual data structure
     const employeeCountByMonth = Array(12).fill(0);
     const statusCount = {
-      active: 0,
-      inactive: 0,
-      on_leave: 0
+      active: 3,
+      inactive: 5,
+      on_leave: 7
     };
     const departmentCount = {};
 
@@ -314,6 +314,7 @@ const DashboardChart = () => {
 
   // Line Chart Data - Employee Growth
   const lineData = {
+    
     labels: [
       "Jan", "Feb", "Mar", "Apr", "May", "Jun", 
       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"

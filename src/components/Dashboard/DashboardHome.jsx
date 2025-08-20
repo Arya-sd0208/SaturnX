@@ -8,7 +8,7 @@ import {
   DocumentTextIcon,
   UserMinusIcon,
 } from "@heroicons/react/24/outline";
-import DashboardChart from "./DashboardChart";
+import DashboardChart from "../Dashboard/DashboardChart";
 import { getAllEmployees } from "../../store/slices/employeeSlice";
 import { fetchLeaves } from "../../store/slices/leaveSlice";
 import { fetchAttendanceRecords } from "../../store/slices/attendanceSlice";
@@ -39,20 +39,74 @@ const DashboardHome = () => {
   //   console.log("Fetched Leaves in Dashboard:", leaves);
   // }, [employees, leaves]);
 
+  // const stats = [
+  //   ...(user?.role?.toLowerCase() === "Admin"
+  //     ? [
+  //       {
+  //         name: "Total Employees",
+  //         value: activeEmployees.length,
+  //         icon: UsersIcon,
+  //         gradient: "from-emerald-500 via-teal-500 to-cyan-500",
+  //         bgGradient: "from-emerald-50 to-teal-50",
+  //         darkBgGradient: "from-emerald-900/20 to-teal-900/20",
+  //         iconColor: "text-emerald-600 dark:text-emerald-400",
+  //       },
+  //     ]
+  //     : []),
+  //   {
+  //     name: "Total Employees",
+  //     value: activeEmployees.length,
+  //     icon: UsersIcon,
+  //     gradient: "from-emerald-500 via-teal-500 to-cyan-500",
+  //     bgGradient: "from-emerald-50 to-teal-50",
+  //     darkBgGradient: "from-emerald-900/20 to-teal-900/20",
+  //     iconColor: "text-emerald-600 dark:text-emerald-400",
+  //   },
+  //   {
+  //     name: "Leave Applications",
+  //     value: leaves.length || 0,
+  //     icon: DocumentTextIcon,
+  //     gradient: "from-blue-500 via-indigo-500 to-purple-500",
+  //     bgGradient: "from-blue-50 to-indigo-50",
+  //     darkBgGradient: "from-blue-900/20 to-indigo-900/20",
+  //     iconColor: "text-blue-600 dark:text-blue-400",
+  //   },
+  //   {
+  //     name: "Attendance Today",
+  //     // value: attendanceRecords.filter((record) => {
+  //     //   const today = new Date().toISOString().split("T")[0];
+  //     //   return record.date === today;
+  //     // }).length,
+  //     value: attendanceRecords.length,
+  //     icon: UserGroupIcon,
+  //     gradient: "from-amber-500 via-orange-500 to-red-500",
+  //     bgGradient: "from-amber-50 to-orange-50",
+  //     darkBgGradient: "from-amber-900/20 to-orange-900/20",
+  //     iconColor: "text-amber-600 dark:text-amber-400",
+  //   },
+  //   {
+  //     name: "Absent Today",
+  //     value: 0,
+  //     icon: UserMinusIcon,
+  //     gradient: "from-pink-500 via-rose-500 to-red-500",
+  //     bgGradient: "from-pink-50 to-rose-50",
+  //     darkBgGradient: "from-pink-900/20 to-rose-900/20",
+  //     iconColor: "text-pink-600 dark:text-pink-400",
+  //   },
+  // ];
+
+
   const stats = [
-    ...(user?.role === "admin" || user?.role === "manager"
-      ? [
-          {
-            name: "Total Employees",
-            value: activeEmployees.length,
-            icon: UsersIcon,
-            gradient: "from-emerald-500 via-teal-500 to-cyan-500",
-            bgGradient: "from-emerald-50 to-teal-50",
-            darkBgGradient: "from-emerald-900/20 to-teal-900/20",
-            iconColor: "text-emerald-600 dark:text-emerald-400",
-          },
-        ]
-      : []),
+    {
+      name: "Total Employees",
+      value: activeEmployees.length,
+      icon: UsersIcon,
+      gradient: "from-emerald-500 via-teal-500 to-cyan-500",
+      bgGradient: "from-emerald-50 to-teal-50",
+      darkBgGradient: "from-emerald-900/20 to-teal-900/20",
+      iconColor: "text-emerald-600 dark:text-emerald-400",
+      adminOnly: true, // <-- this card is only for admins
+    },
     {
       name: "Leave Applications",
       value: leaves.length || 0,
@@ -64,10 +118,6 @@ const DashboardHome = () => {
     },
     {
       name: "Attendance Today",
-      // value: attendanceRecords.filter((record) => {
-      //   const today = new Date().toISOString().split("T")[0];
-      //   return record.date === today;
-      // }).length,
       value: attendanceRecords.length,
       icon: UserGroupIcon,
       gradient: "from-amber-500 via-orange-500 to-red-500",
@@ -85,6 +135,7 @@ const DashboardHome = () => {
       iconColor: "text-pink-600 dark:text-pink-400",
     },
   ];
+
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -121,20 +172,18 @@ const DashboardHome = () => {
         className="text-center sm:text-left"
       >
         <h1
-          className={`text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold leading-tight tracking-tight mb-4 ${
-            darkMode ? "text-white" : "text-gray-900"
-          }`}
+          className={`text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold leading-tight tracking-tight mb-4 ${darkMode ? "text-white" : "text-gray-900"
+            }`}
         >
-          Welcome back,{" "}
+          Welcome back, {" "}
           <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-            {user?.name}
+            {user?.name || "Admin"}
           </span>
           ! 👋
         </h1>
         <p
-          className={`text-base sm:text-lg lg:text-xl font-medium ${
-            darkMode ? "text-gray-300" : "text-gray-600"
-          }`}
+          className={`text-base sm:text-lg lg:text-xl font-medium ${darkMode ? "text-gray-300" : "text-gray-600"
+            }`}
         >
           Here's what's happening at your company today.
         </p>
@@ -147,50 +196,56 @@ const DashboardHome = () => {
         animate="visible"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-10"
       >
-        {stats.map((stat) => (
-          <motion.div
-            key={stat.name}
-            variants={itemVariants}
-            whileHover={{
-              scale: 1.05,
-              y: -8,
-              transition: { type: "spring", stiffness: 300, damping: 20 },
-            }}
-            className={`relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-6 shadow-xl hover:shadow-2xl transition-all duration-300 border ${
-              darkMode
+        {stats.map((stat) => {
+          // Hide "Total Employees" card for employees
+          if (user.role === "EMPLOYEE" && stat.name === "Total Employees") return null;
+
+          return (
+            <motion.div
+              key={stat.name}
+              variants={itemVariants}
+              whileHover={{
+                scale: 1.05,
+                y: -8,
+                transition: { type: "spring", stiffness: 300, damping: 20 },
+              }}
+              className={`relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-6 shadow-xl hover:shadow-2xl transition-all duration-300 border ${darkMode
                 ? `bg-gradient-to-br ${stat.darkBgGradient} border-gray-700/50 backdrop-blur-sm`
                 : `bg-gradient-to-br ${stat.bgGradient} border-white/50 backdrop-blur-sm`
-            }`}
-          >
-            <div
-              className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-5`}
-            ></div>
-            <div className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-xl"></div>
-
-            <div className="relative z-10 flex items-start justify-between">
-              <div className="flex-1">
-                <p
-                  className={`text-sm sm:text-base font-semibold mb-2 sm:mb-3 ${darkMode ? "text-gray-300" : "text-gray-600"}`}
-                >
-                  {stat.name}
-                </p>
-                <p
-                  className={`text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 ${darkMode ? "text-white" : "text-gray-900"}`}
-                >
-                  {stat.value}
-                </p>
-                <div
-                  className={`w-full h-1 bg-gradient-to-r ${stat.gradient} rounded-full`}
-                ></div>
-              </div>
+                }`}
+            >
               <div
-                className={`p-3 sm:p-4 rounded-2xl bg-gradient-to-br ${stat.gradient} shadow-lg`}
-              >
-                <stat.icon className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+                className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-5`}
+              ></div>
+              <div className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-xl"></div>
+
+              <div className="relative z-10 flex items-start justify-between">
+                <div className="flex-1">
+                  <p
+                    className={`text-sm sm:text-base font-semibold mb-2 sm:mb-3 ${darkMode ? "text-gray-300" : "text-gray-600"
+                      }`}
+                  >
+                    {stat.name}
+                  </p>
+                  <p
+                    className={`text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 ${darkMode ? "text-white" : "text-gray-900"
+                      }`}
+                  >
+                    {stat.value}
+                  </p>
+                  <div
+                    className={`w-full h-1 bg-gradient-to-r ${stat.gradient} rounded-full`}
+                  ></div>
+                </div>
+                <div
+                  className={`p-3 sm:p-4 rounded-2xl bg-gradient-to-br ${stat.gradient} shadow-lg`}
+                >
+                  <stat.icon className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+                </div>
               </div>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          );
+        })}
       </motion.div>
 
       {/* Charts Section */}
@@ -198,11 +253,10 @@ const DashboardHome = () => {
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6, duration: 0.6 }}
-        className={`rounded-2xl sm:rounded-3xl px-6 sm:px-10 py-8 sm:py-12 shadow-xl border overflow-hidden relative ${
-          darkMode
-            ? "bg-gray-900/50 border-gray-700/50 backdrop-blur-xl"
-            : "bg-white/70 border-white/50 backdrop-blur-xl"
-        }`}
+        className={`rounded-2xl sm:rounded-3xl px-6 sm:px-10 py-8 sm:py-12 shadow-xl border overflow-hidden relative ${darkMode
+          ? "bg-gray-900/50 border-gray-700/50 backdrop-blur-xl"
+          : "bg-white/70 border-white/50 backdrop-blur-xl"
+          }`}
       >
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5"></div>
         <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-br from-blue-400/10 to-purple-600/10 rounded-full blur-3xl"></div>

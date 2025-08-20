@@ -1,11 +1,19 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const storedUser = JSON.parse(localStorage.getItem("user"));
+let storedUser = null;
+if (typeof window !== "undefined") {
+  try {
+    storedUser = JSON.parse(localStorage.getItem("user"));
+  } catch (err) {
+    storedUser = null;
+  }
+}
 
 const initialState = {
   user: storedUser || null,
   isAuthenticated: !!storedUser,
   loading: false,
+  error: null,
 };
 
 const authSlice = createSlice({
@@ -14,35 +22,50 @@ const authSlice = createSlice({
   reducers: {
     loginStart: (state) => {
       state.loading = true;
+      state.error = null;
     },
+
     loginSuccess: (state, action) => {
+      const user = action.payload;
+
+      // Normalize role: ADMIN / EMPLOYEE
+      const role = user.role === "ADMIN" ? "ADMIN" : "EMPLOYEE";
+
+      // Name fallback: Admin = "Admin", Employee = user.name or "Employee"
+      const displayName =
+        role === "ADMIN"
+          ? "Admin"
+          : user.name && user.name.trim() !== ""
+            ? user.name.trim()
+            : "Employee";
+
       state.user = {
-        _id: action.payload._id,
-        name: action.payload.name,
-        email: action.payload.email,
-        phone: action.payload.phone,
-        profilePic: action.payload.profilePic,
-        role: action.payload.role,
-        token: action.payload.token, 
-        createdAt: action.payload.createdAt,
-        updatedAt: action.payload.updatedAt,
+        _id: user._id || " ",
+        name: user.name, // <-- updated to use displayName
+        email: user.email,
+        role: user.role,
+        token: user.token || "",
       };
+
       state.isAuthenticated = true;
-      state.loading = false;
       localStorage.setItem("user", JSON.stringify(state.user));
     },
-    loginFailure: (state) => {
+
+    loginFailure: (state, action) => {
       state.loading = false;
+      state.error = action.payload || "Login failed";
     },
+
     logout: (state) => {
       state.user = null;
       state.isAuthenticated = false;
+      state.loading = false;
+      state.error = null;
       localStorage.removeItem("user");
       localStorage.removeItem("token");
-
     },
   },
 });
 
-export const { loginStart, loginSuccess, loginFailure, logout, loading } = authSlice.actions;
+export const { loginStart, loginSuccess, loginFailure, logout } = authSlice.actions;
 export default authSlice.reducer;

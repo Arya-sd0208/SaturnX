@@ -877,6 +877,7 @@ import {
   LockClosedIcon,
   HomeIcon,
   BuildingOfficeIcon,
+  QrCodeIcon,
 } from "@heroicons/react/24/outline";
 import { Switch } from "@headlessui/react";
 import {
@@ -889,6 +890,7 @@ import {
 } from "../../store/slices/attendanceSlice";
 import AttendanceModal from "../Modals/AttendanceModal";
 import { toast } from "react-toastify";
+import QRScanner from "../Attendance/QRScanner";
 
 // Office coordinates configuration
 const OFFICE_CONFIG = {
@@ -1138,7 +1140,7 @@ const AttendanceView = () => {
     // );
   };
 
-  
+
   const formattedTime = currentTime.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
@@ -1157,7 +1159,7 @@ const AttendanceView = () => {
         animate={{ opacity: 1, y: 0 }}
         className={`flex items-center justify-between p-4 rounded-lg ${darkMode ? "bg-gray-800" : "bg-gray-100"}`}
       >
-        <div>
+        {/* <div>
           <h3
             className={`text-sm font-medium ${darkMode ? "text-gray-300" : "text-gray-600"}`}
           >
@@ -1170,7 +1172,7 @@ const AttendanceView = () => {
               ? "Location verification disabled"
               : "Location verification required"}
           </p>
-        </div>
+        </div> */}
         <div className="flex items-center space-x-3">
           <BuildingOfficeIcon
             className={`w-5 h-5 ${!workFromHome ? "text-blue-500" : "text-gray-500"}`}
@@ -1179,14 +1181,12 @@ const AttendanceView = () => {
           <Switch
             checked={workFromHome}
             onChange={setWorkFromHome}
-            className={`${
-              workFromHome ? "bg-blue-600" : "bg-gray-400"
-            } relative inline-flex h-6 w-11 items-center rounded-full transition-colors`}
+            className={`${workFromHome ? "bg-blue-600" : "bg-gray-400"
+              } relative inline-flex h-6 w-11 items-center rounded-full transition-colors`}
           >
             <span
-              className={`${
-                workFromHome ? "translate-x-6" : "translate-x-1"
-              } inline-block h-4 w-4 transform rounded-full bg-white transition-transform`}
+              className={`${workFromHome ? "translate-x-6" : "translate-x-1"
+                } inline-block h-4 w-4 transform rounded-full bg-white transition-transform`}
             />
           </Switch>
           <HomeIcon
@@ -1228,48 +1228,44 @@ const AttendanceView = () => {
       <div className="flex flex-wrap gap-3 sm:gap-4">
         {workFromHome ? (
           <motion.div
-            className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
-              darkMode
-                ? "bg-purple-900/30 border-purple-500/30"
-                : "bg-purple-100 border-purple-200"
-            } border`}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${darkMode
+              ? "bg-purple-900/30 border-purple-500/30"
+              : "bg-purple-100 border-purple-200"
+              } border`}
           >
             <div className="w-3 h-3 rounded-full bg-purple-500"></div>
             <span
               className={`text-sm font-medium ${darkMode ? "text-gray-300" : "text-gray-700"}`}
             >
-              Work From Home Mode
+              Work From Home
             </span>
           </motion.div>
         ) : (
           <motion.div
-            className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
-              locationStatus.coordinates
-                ? locationStatus.distance <= OFFICE_CONFIG.maxDistance
-                  ? darkMode
-                    ? "bg-green-900/30 border-green-500/30"
-                    : "bg-green-100 border-green-200"
-                  : darkMode
-                    ? "bg-red-900/30 border-red-500/30"
-                    : "bg-red-100 border-red-200"
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${locationStatus.coordinates
+              ? locationStatus.distance <= OFFICE_CONFIG.maxDistance
+                ? darkMode
+                  ? "bg-green-900/30 border-green-500/30"
+                  : "bg-green-100 border-green-200"
                 : darkMode
-                  ? "bg-yellow-900/30 border-yellow-500/30"
-                  : "bg-yellow-100 border-yellow-200"
-            } border`}
+                  ? "bg-red-900/30 border-red-500/30"
+                  : "bg-red-100 border-red-200"
+              : darkMode
+                ? "bg-yellow-900/30 border-yellow-500/30"
+                : "bg-yellow-100 border-yellow-200"
+              } border`}
           >
             <div
-              className={`w-3 h-3 rounded-full ${
-                locationStatus.coordinates
-                  ? locationStatus.distance <= OFFICE_CONFIG.maxDistance
-                    ? "bg-green-500"
-                    : "bg-red-500"
-                  : "bg-yellow-500"
-              }`}
+              className={`w-3 h-3 rounded-full ${locationStatus.coordinates
+                ? locationStatus.distance <= OFFICE_CONFIG.maxDistance
+                  ? "bg-green-500"
+                  : "bg-red-500"
+                : "bg-yellow-500"
+                }`}
             ></div>
             <span
-              className={`text-sm font-medium ${
-                darkMode ? "text-gray-300" : "text-gray-700"
-              }`}
+              className={`text-sm font-medium ${darkMode ? "text-gray-300" : "text-gray-700"
+                }`}
             >
               {locationStatus.loading
                 ? "Checking location..."
@@ -1279,7 +1275,7 @@ const AttendanceView = () => {
                     ? locationStatus.distance <= OFFICE_CONFIG.maxDistance
                       ? `In office (${Math.round(locationStatus.distance)}m)`
                       : `Out of office (${Math.round(locationStatus.distance)}m)`
-                    : "Location not checked"}
+                    : "Work From Office"}
             </span>
           </motion.div>
         )}
@@ -1290,11 +1286,10 @@ const AttendanceView = () => {
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
-        className={`text-center py-8 sm:py-12 px-4 sm:px-6 lg:px-10 rounded-2xl sm:rounded-3xl ${
-          darkMode
-            ? "bg-gradient-to-br from-gray-900/50 to-slate-900/50 border-gray-700/50"
-            : "bg-gradient-to-br from-white/70 to-slate-50/70 border-gray-200/50"
-        } border backdrop-blur-xl shadow-xl`}
+        className={`text-center py-8 sm:py-12 px-4 sm:px-6 lg:px-10 rounded-2xl sm:rounded-3xl ${darkMode
+          ? "bg-gradient-to-br from-gray-900/50 to-slate-900/50 border-gray-700/50"
+          : "bg-gradient-to-br from-white/70 to-slate-50/70 border-gray-200/50"
+          } border backdrop-blur-xl shadow-xl`}
       >
         <div
           className={`text-5xl sm:text-6xl lg:text-7xl font-extrabold ${darkMode ? "text-white" : "text-gray-900"} mb-2`}
@@ -1314,11 +1309,10 @@ const AttendanceView = () => {
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3, duration: 0.6 }}
-          className={`rounded-2xl sm:rounded-3xl p-8 sm:p-10 lg:p-12 shadow-xl border ${
-            darkMode
-              ? "bg-gradient-to-br from-gray-900/50 to-slate-900/50 border-gray-700/50"
-              : "bg-gradient-to-br from-white/70 to-blue-50/70 border-blue-200/50"
-          } backdrop-blur-xl relative overflow-hidden`}
+          className={`rounded-2xl sm:rounded-3xl p-8 sm:p-10 lg:p-12 shadow-xl border ${darkMode
+            ? "bg-gradient-to-br from-gray-900/50 to-slate-900/50 border-gray-700/50"
+            : "bg-gradient-to-br from-white/70 to-blue-50/70 border-blue-200/50"
+            } backdrop-blur-xl relative overflow-hidden`}
         >
           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-cyan-500/5"></div>
           <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-blue-400/10 to-cyan-600/10 rounded-full blur-3xl"></div>
@@ -1353,9 +1347,8 @@ const AttendanceView = () => {
                 <motion.div
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`mb-6 p-4 rounded-xl flex items-start space-x-3 ${
-                    darkMode ? "bg-red-900/30" : "bg-red-100"
-                  }`}
+                  className={`mb-6 p-4 rounded-xl flex items-start space-x-3 ${darkMode ? "bg-red-900/30" : "bg-red-100"
+                    }`}
                 >
                   <ExclamationTriangleIcon
                     className={`w-5 h-5 mt-0.5 ${darkMode ? "text-red-400" : "text-red-600"}`}
@@ -1384,11 +1377,10 @@ const AttendanceView = () => {
                   <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`p-4 sm:p-6 rounded-2xl ${
-                      darkMode
-                        ? "bg-emerald-900/20 border-emerald-500/30"
-                        : "bg-emerald-50 border-emerald-200"
-                    } border-2`}
+                    className={`p-4 sm:p-6 rounded-2xl ${darkMode
+                      ? "bg-emerald-900/20 border-emerald-500/30"
+                      : "bg-emerald-50 border-emerald-200"
+                      } border-2`}
                   >
                     <div className="flex items-center justify-between">
                       <div>
@@ -1427,11 +1419,10 @@ const AttendanceView = () => {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.2 }}
-                      className={`p-4 sm:p-6 rounded-2xl ${
-                        darkMode
-                          ? "bg-red-900/20 border-red-500/30"
-                          : "bg-red-50 border-red-200"
-                      } border-2`}
+                      className={`p-4 sm:p-6 rounded-2xl ${darkMode
+                        ? "bg-red-900/20 border-red-500/30"
+                        : "bg-red-50 border-red-200"
+                        } border-2`}
                     >
                       <div className="flex items-center justify-between">
                         <div>
@@ -1460,11 +1451,10 @@ const AttendanceView = () => {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.4 }}
-                      className={`p-4 sm:p-6 rounded-2xl ${
-                        darkMode
-                          ? "bg-blue-900/20 border-blue-500/30"
-                          : "bg-blue-50 border-blue-200"
-                      } border-2`}
+                      className={`p-4 sm:p-6 rounded-2xl ${darkMode
+                        ? "bg-blue-900/20 border-blue-500/30"
+                        : "bg-blue-50 border-blue-200"
+                        } border-2`}
                     >
                       <p
                         className={`text-sm font-semibold ${darkMode ? "text-blue-400" : "text-blue-600"} mb-2`}
@@ -1505,11 +1495,10 @@ const AttendanceView = () => {
                   whileTap={{ scale: 0.98 }}
                   onClick={handlePunchIn}
                   disabled={hasPunchedInToday() || verificationInProgress}
-                  className={`flex-1 py-4 sm:py-5 px-6 sm:px-8 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg transition-all duration-300 flex items-center justify-center space-x-2 ${
-                    hasPunchedInToday() || verificationInProgress
-                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                      : "bg-gradient-to-r from-emerald-500 to-teal-500 text-white hover:from-emerald-400 hover:to-teal-400 shadow-lg hover:shadow-emerald-500/25"
-                  }`}
+                  className={`flex-1 py-4 sm:py-5 px-6 sm:px-8 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg transition-all duration-300 flex items-center justify-center space-x-2 ${hasPunchedInToday() || verificationInProgress
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-gradient-to-r from-emerald-500 to-teal-500 text-white hover:from-emerald-400 hover:to-teal-400 shadow-lg hover:shadow-emerald-500/25"
+                    }`}
                 >
                   {verificationInProgress ? (
                     <svg
@@ -1548,12 +1537,11 @@ const AttendanceView = () => {
                     verificationInProgress
                   }
                   className={`flex-1 py-4 sm:py-5 px-6 sm:px-8 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg transition-all duration-300 flex items-center justify-center space-x-2 
-                    ${
-                      !hasPunchedInToday() ||
+                    ${!hasPunchedInToday() ||
                       hasPunchedOutToday() ||
                       verificationInProgress
-                        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                        : "bg-gradient-to-r from-red-500 to-pink-500 text-white hover:from-red-400 hover:to-pink-400 shadow-lg hover:shadow-red-500/25"
+                      ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                      : "bg-gradient-to-r from-red-500 to-pink-500 text-white hover:from-red-400 hover:to-pink-400 shadow-lg hover:shadow-red-500/25"
                     }`}
                 >
                   {verificationInProgress ? (
@@ -1592,11 +1580,11 @@ const AttendanceView = () => {
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.4, duration: 0.6 }}
-          className={`rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border ${
-            darkMode
+          className={`rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border 
+            ${darkMode
               ? "bg-gradient-to-br from-gray-900/50 to-slate-900/50 border-gray-700/50"
               : "bg-gradient-to-br from-white/70 to-purple-50/70 border-purple-200/50"
-          } backdrop-blur-xl relative overflow-hidden`}
+            } backdrop-blur-xl relative overflow-hidden`}
         >
           <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-pink-500/5"></div>
           <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-purple-400/10 to-pink-600/10 rounded-full blur-3xl"></div>
@@ -1627,11 +1615,10 @@ const AttendanceView = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1, duration: 0.5 }}
-                  className={`p-4 sm:p-6 rounded-xl sm:rounded-2xl border transition-all duration-300 hover:scale-105 ${
-                    darkMode
-                      ? "bg-gray-800/50 border-gray-600/50 hover:bg-gray-800/70"
-                      : "bg-gray-50/80 border-gray-200/50 hover:bg-white/90"
-                  }`}
+                  className={`p-4 sm:p-6 rounded-xl sm:rounded-2xl border transition-all duration-300 hover:scale-105 ${darkMode
+                    ? "bg-gray-800/50 border-gray-600/50 hover:bg-gray-800/70"
+                    : "bg-gray-50/80 border-gray-200/50 hover:bg-white/90"
+                    }`}
                 >
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
@@ -1677,11 +1664,10 @@ const AttendanceView = () => {
                       )}
                     </div>
                     <span
-                      className={`px-3 py-1 rounded-xl text-xs font-bold ${
-                        record.status === "present"
-                          ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white"
-                          : "bg-gradient-to-r from-red-500 to-pink-500 text-white"
-                      }`}
+                      className={`px-3 py-1 rounded-xl text-xs font-bold ${record.status === "present"
+                        ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white"
+                        : "bg-gradient-to-r from-red-500 to-pink-500 text-white"
+                        }`}
                     >
                       {record.status.toUpperCase()}
                     </span>
@@ -1692,6 +1678,54 @@ const AttendanceView = () => {
           </div>
         </motion.div>
       </div>
+
+      {/* qr */}
+
+      <div className="space-y-3 sm:space-y-4 h-160 max-w-140 overflow-y-auto rounded-2xl">
+        {/* QR Scanner Card - styled same as records */}
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className={`rounded-3xl sm:rounded-3xl sm:p-8 shadow-xl border backdrop-blur-l 
+  ${darkMode
+              ? "bg-gray-800/70 border-gray-600/50"
+              : "bg-green-50 border-gray-200/50"
+            } backdrop-blur-xl relative overflow-hidden`}
+
+
+
+        >
+          {/* <div className="relative z-5"> */}
+          <div className="flex items-center space-x-4 mb-6 sm:mb-5 max-h-135 ">
+            <div className="p-3 sm:p-4 bg-gradient-to-br from-red-500 to-blue-500 rounded-2xl shadow-lg w-17 mb-110 ml-7">
+              <QrCodeIcon className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+            </div>
+            <div>
+              <h2
+                className={`text-xl sm:text-2xl mb-110 font-bold ${darkMode ? "text-white" : "text-gray-900"}`}>
+                QR Scanner
+              </h2>
+            </div>
+
+            <div className="mt-40">
+              <QRScanner
+                onResult={(text) => {
+                  // Handle the decoded content YOUR way
+                  // e.g., look up an order, mark attendance, etc.
+                  console.log("Scanned:", text);
+                }}
+                onError={(e) => console.error(e)}
+                onClose={() => console.log("Scanner closed")}
+              />
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+
+
 
       {showModal && (
         <AttendanceModal

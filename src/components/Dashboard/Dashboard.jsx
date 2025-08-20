@@ -1,44 +1,54 @@
-import React from "react"
+import React, { useState, useEffect } from "react";
+import { Routes, Route, useNavigate, Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { motion } from "framer-motion";
 
-import { useState, useEffect } from "react"
-import { Routes, Route } from "react-router-dom"
-import { useSelector } from "react-redux"
-import { motion } from "framer-motion"
-import Sidebar from "./Sidebar"
-import Header from "./Header"
-import DashboardHome from "./DashboardHome"
-import EmployeeList from "../Employee/EmployeeList"
-import AttendanceView from "../Attendance/AttendanceView"
-import MessageCenter from "../Messages/MessageCenter"
-import FeedView from "../Feed/FeedView"
-import LeavesPage from "../Leaves/LeavesPage"
+import Sidebar from "../Dashboard/Sidebar";
+import Header from "../Dashboard/Header";
+import DashboardHome from "../Dashboard/DashboardHome";
+import EmployeeList from "../Employee/EmployeeList";
+import AttendanceView from "../Attendance/AttendanceView";
+import MessageCenter from "../Messages/MessageCenter";
+import FeedView from "../Feed/FeedView";
+import LeavesPage from "../Leaves/LeavesPage";
+
+
+
 
 const Dashboard = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { darkMode } = useSelector((state) => state.theme)
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { darkMode } = useSelector((state) => state.theme);
+  const user = useSelector((state) => state.auth.user);
+  const navigate = useNavigate();
+
+  // Redirect to login if no user/token
+  useEffect(() => {
+    if (!user) {
+      navigate("/login");
+    }
+  }, [user, navigate]);
 
   // Handle responsive sidebar
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setSidebarOpen(true)
-      } else {
-        setSidebarOpen(false)
-      }
-    }
+      setSidebarOpen(window.innerWidth >= 1024);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
-    handleResize()
-    window.addEventListener("resize", handleResize)
-    return () => window.removeEventListener("resize", handleResize)
-  }, [])
+  // If no user, do not render dashboard (optional: can show loading or null)
+  if (!user) {
+    return null;
+  }
 
   return (
     <div
-      className={` App flex h-screen w-full overflow-hidden ${
-        darkMode
-          ? "bg-gradient-to-br from-gray-900 via-slate-900 to-indigo-950"
-          : "bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100"
-      }`}
+      className={`App flex h-screen w-full overflow-hidden ${darkMode
+        ? "bg-gradient-to-br from-gray-900 via-slate-900 to-indigo-950"
+        : "bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100"
+        }`}
     >
       <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
@@ -56,13 +66,18 @@ const Dashboard = () => {
             <Route path="/employees" element={<EmployeeList />} />
             <Route path="/attendance" element={<AttendanceView />} />
             <Route path="/messages" element={<MessageCenter />} />
+            {/* <Route path="/Leave" element={<LeavesPage />} />
+            <Route path="/feed" element={<FeedView />} /> */}
+
             <Route path="/leaves" element={<LeavesPage />} />
-            <Route path="/feeds" element={<FeedView />} />
+
+            <Route path="/feed" element={<FeedView />} />
           </Routes>
+
         </motion.main>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Dashboard
+export default Dashboard;

@@ -1,32 +1,39 @@
-import React from "react";
-
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
 } from "react-router-dom";
-import { Provider } from "react-redux";
+import { Provider, useSelector, useDispatch } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import { AnimatePresence } from "framer-motion";
+
 import store from "./store/store";
 import Login from "./components/Auth/Login";
 import Dashboard from "./components/Dashboard/Dashboard";
-import ProtectedRoute from "./components/Auth/ProtectedRoute";
 import BirthdayModal from "./components/Modals/BirthdayModal";
-import { useSelector, useDispatch } from "react-redux";
 import { checkBirthdays } from "./store/slices/employeeSlice";
+import Users from "./components/Users/users.json";
+import QRScanner from "./components/Attendance/QRScanner";  // <-- import QRScanner
+
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
-import FaceLogin from "./components/Auth/FaceLogin";
-import FaceVerificationWrapper from "./components/Auth/FaceVerificationWrapper";
+
+// ProtectedRoute component inside App.jsx for simplicity
+const ProtectedRoute = ({ children }) => {
+  const user = useSelector((state) => state.auth.user);
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+};
 
 function AppContent() {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
-  const { employees } = useSelector((state) => state.employees);
-
+  const user = useSelector((state) => state.auth.user);
   const { showBirthdayModal } = useSelector((state) => state.employees);
 
   useEffect(() => {
@@ -40,10 +47,6 @@ function AppContent() {
       <AnimatePresence mode="wait">
         <Routes>
           <Route path="/login" element={<Login />} />
-          {/* <Route
-            path="/dashboard/verify-face"
-            element={<FaceVerificationWrapper />}
-          /> */}
 
           <Route
             path="/dashboard/*"
@@ -54,7 +57,25 @@ function AppContent() {
             }
           />
 
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          {/* New Protected Route for QR Scanner */}
+          <Route
+            path="/qrscanner"
+            element={
+              <ProtectedRoute>
+                <QRScanner />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Default redirect to dashboard if logged in or login if not */}
+          <Route
+            path="/"
+            element={<Navigate to={user ? "/dashboard" : "/login"} replace />}
+          />
+          <Route path="/users" element={<Users />} />
+
+          {/* Catch all unknown routes */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
 
@@ -80,11 +101,11 @@ function AppContent() {
 
 function App() {
   return (
-    // <Provider store={store}>
-    <Router>
-      <AppContent />
-    </Router>
-    // </Provider>
+    <Provider store={store}>
+      <Router>
+        <AppContent />
+      </Router>
+    </Provider>
   );
 }
 

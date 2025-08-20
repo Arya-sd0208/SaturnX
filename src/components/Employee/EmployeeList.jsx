@@ -1,414 +1,3 @@
-// import React, { useEffect, useState } from "react";
-// import { useSelector, useDispatch } from "react-redux";
-// import { motion } from "framer-motion";
-// import {
-//   PlusIcon,
-//   PencilIcon,
-//   TrashIcon,
-//   UsersIcon,
-//   MagnifyingGlassIcon,
-//   UserCircleIcon,
-// } from "@heroicons/react/24/outline";
-// import {
-//   getAllEmployees,
-//   deleteEmployeeAPI,
-//   addEmployee,
-//   updateEmployee,
-// } from "../../store/slices/employeeSlice";
-// import EmployeeModal from "../Modals/EmployeeModal";
-// import { toast } from "react-toastify";
-// import Loader from "../Loader/Loader";
-
-// const EmployeeList = () => {
-//   const dispatch = useDispatch();
-//   const [showModal, setShowModal] = useState(false);
-//   const [editingEmployee, setEditingEmployee] = useState(null);
-//   const [searchTerm, setSearchTerm] = useState("");
-
-//   const { employees, loading, error } = useSelector((state) => state.employees);
-//   const { user } = useSelector((state) => state.auth);
-//   const { darkMode } = useSelector((state) => state.theme);
-  
-//   const canManageEmployees = user?.role === "admin" || user?.role === "manager";
-
-//   useEffect(() => {
-//     dispatch(getAllEmployees());
-//   }, [dispatch]);
-
-//   const filteredEmployees = Array.isArray(employees)
-//     ? employees.filter((emp) =>
-//         [emp?.name, emp?.email, emp?.department].some((field) =>
-//           field?.toLowerCase().includes(searchTerm.toLowerCase())
-//         )
-//       )
-//     : [];
-
-//   const handleEditEmployee = (emp) => {
-//     setEditingEmployee(emp);
-//     setShowModal(true);
-//   };
-
-//   const handleDeleteEmployee = (id) => {
-//     if (window.confirm("Are you sure you want to delete this employee?")) {
-//       dispatch(deleteEmployeeAPI(id));
-//     }
-//   };
-
-//   const handleAddEmployee = () => {
-//     setEditingEmployee(null);
-//     setShowModal(true);
-//   };
-
-//   const handleSaveEmployee = (employeeData) => {
-//     if (editingEmployee) {
-//       dispatch(updateEmployee({ ...employeeData, id: editingEmployee._id }));
-//       toast.success("Employee updated successfully!");
-//     } else {
-//       dispatch(addEmployee(employeeData));
-//       toast.success("Employee added successfully!");
-//     }
-//     setShowModal(false);
-//   };
-
-//   const getStatusBadge = (status) => {
-//     const statusClasses = {
-//       active: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-//       inactive: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-//       suspended: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-//     };
-//     return statusClasses[status] || "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300";
-//   };
-
-//   const getRoleBadge = (role) => {
-//     const roleClasses = {
-//       admin: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-//       manager: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-//       employee: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200",
-//     };
-//     return roleClasses[role] || "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300";
-//   };
-
-//   if (loading) return <Loader />;
-//   if (error) return <div className="text-red-500 p-4">Error: {error}</div>;
-
-//   return (
-//     <div className="space-y-8 px-4 md:px-8 lg:px-12 pb-10">
-//       {/* Header */}
-//       <motion.div
-//         initial={{ opacity: 0, y: -20 }}
-//         animate={{ opacity: 1, y: 0 }}
-//         transition={{ duration: 0.4 }}
-//         className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5"
-//       >
-//         <div>
-//           <h1
-//             className={`text-3xl font-bold ${darkMode ? "text-white" : "text-gray-900"}`}
-//           >
-//             👥 Employee Management
-//           </h1>
-//           <p className={`${darkMode ? "text-gray-300" : "text-gray-600"}`}>
-//             {filteredEmployees.length} {filteredEmployees.length === 1 ? "employee" : "employees"}
-//           </p>
-//         </div>
-//         {canManageEmployees && (
-//           <motion.button
-//             whileHover={{ scale: 1.03 }}
-//             whileTap={{ scale: 0.97 }}
-//             onClick={handleAddEmployee}
-//             className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-5 py-3 rounded-lg font-medium flex items-center space-x-2"
-//           >
-//             <PlusIcon className="w-5 h-5" />
-//             <span>Add Employee</span>
-//           </motion.button>
-//         )}
-//       </motion.div>
-
-//       {/* Search Bar */}
-//       <div className="relative max-w-2xl mx-auto">
-//         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-//           <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
-//         </div>
-//         <input
-//           type="text"
-//           placeholder="Search employees by name, email or department"
-//           value={searchTerm}
-//           onChange={(e) => setSearchTerm(e.target.value)}
-//           className={`block w-full pl-10 pr-3 py-2 sm:py-3 border rounded-lg text-sm sm:text-base ${
-//             darkMode
-//               ? "bg-gray-800 border-gray-700 text-white placeholder-gray-400 focus:ring-blue-500"
-//               : "bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:ring-blue-500"
-//           } focus:outline-none focus:ring-2 focus:border-transparent`}
-//         />
-//       </div>
-
-//       {/* Empty State */}
-//       {filteredEmployees.length === 0 && (
-//         <motion.div
-//           initial={{ opacity: 0 }}
-//           animate={{ opacity: 1 }}
-//           className={`flex flex-col items-center justify-center py-12 rounded-xl ${
-//             darkMode ? "bg-gray-800" : "bg-gray-50"
-//           }`}
-//         >
-//           <UsersIcon className="w-16 h-16 mb-4 text-gray-400" />
-//           <h3
-//             className={`text-xl font-medium mb-2 ${
-//               darkMode ? "text-white" : "text-gray-900"
-//             }`}
-//           >
-//             No employees found
-//           </h3>
-//           <p
-//             className={`text-center max-w-md ${
-//               darkMode ? "text-gray-400" : "text-gray-500"
-//             }`}
-//           >
-//             {searchTerm
-//               ? "No employees match your search criteria"
-//               : "You haven't added any employees yet"}
-//           </p>
-//         </motion.div>
-//       )}
-
-//       {/* Mobile View */}
-//       <div className="block md:hidden space-y-4">
-//         {filteredEmployees.map((emp, i) => (
-//           <motion.div
-//             key={emp._id}
-//             initial={{ opacity: 0, y: 10 }}
-//             animate={{ opacity: 1, y: 0 }}
-//             transition={{ delay: i * 0.05 }}
-//             className={`p-5 rounded-xl border shadow ${
-//               darkMode
-//                 ? "bg-gray-800 border-gray-700"
-//                 : "bg-white border-gray-200"
-//             }`}
-//           >
-//             <div className="flex gap-4">
-//               <div className="flex-shrink-0">
-//                 {emp.profilePic ? (
-//                   <img
-//                     src={emp.profilePic}
-//                     alt={emp.name}
-//                     className="w-14 h-14 rounded-xl border-2 border-white/20 shadow"
-//                   />
-//                 ) : (
-//                   <UserCircleIcon className="w-14 h-14 text-gray-400" />
-//                 )}
-//               </div>
-//               <div className="flex-1 min-w-0">
-//                 <h3
-//                   className={`text-lg font-semibold truncate ${
-//                     darkMode ? "text-white" : "text-gray-900"
-//                   }`}
-//                 >
-//                   {emp.name}
-//                 </h3>
-//                 <p
-//                   className={`text-sm truncate ${
-//                     darkMode ? "text-gray-300" : "text-gray-600"
-//                   }`}
-//                 >
-//                   {emp.email}
-//                 </p>
-//                 <p
-//                   className={`text-sm ${
-//                     darkMode ? "text-gray-400" : "text-gray-500"
-//                   }`}
-//                 >
-//                   {emp.department}
-//                 </p>
-//                 <div className="flex gap-2 mt-2">
-//                   <span
-//                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${getRoleBadge(emp.role)}`}
-//                   >
-//                     {emp.role}
-//                   </span>
-//                   <span
-//                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${getStatusBadge(emp.status)}`}
-//                   >
-//                     {emp.status}
-//                   </span>
-//                 </div>
-//               </div>
-//             </div>
-//             {canManageEmployees && (
-//               <div className="flex space-x-3 mt-4 pt-4 border-t border-gray-700/30">
-//                 <button
-//                   onClick={() => handleEditEmployee(emp)}
-//                   className="flex-1 py-2 bg-blue-500 rounded-lg text-white text-sm"
-//                 >
-//                   Edit
-//                 </button>
-//                 <button
-//                   onClick={() => handleDeleteEmployee(emp._id)}
-//                   className="flex-1 py-2 bg-red-500 rounded-lg text-white text-sm"
-//                 >
-//                   Delete
-//                 </button>
-//               </div>
-//             )}
-//           </motion.div>
-//         ))}
-//       </div>
-
-//       {/* Desktop View */}
-//       <div className="hidden md:block">
-//         <div
-//           className={`rounded-xl overflow-x-auto shadow-md border w-full max-w-full text-sm ${
-//             darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"
-//           }`}
-//         >
-//           <div className="p-4 border-b border-gray-200/20 dark:border-gray-700/30">
-//             <div className="flex items-center space-x-3">
-//               <div className="p-2.5 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg">
-//                 <UsersIcon className="w-6 h-6 text-white" />
-//               </div>
-//               <div>
-//                 <h2
-//                   className={`text-xl font-semibold ${
-//                     darkMode ? "text-white" : "text-gray-900"
-//                   }`}
-//                 >
-//                   Employee Directory
-//                 </h2>
-//                 <p className={`${darkMode ? "text-gray-300" : "text-gray-600"}`}>
-//                   Showing {filteredEmployees.length}{" "}
-//                   {filteredEmployees.length === 1 ? "employee" : "employees"}
-//                 </p>
-//               </div>
-//             </div>
-//           </div>
-
-//           <table className="min-w-full">
-//             <thead className={`${darkMode ? "bg-gray-700/50" : "bg-gray-100"}`}>
-//               <tr>
-//                 {["Employee", "Email", "Department", "Role", "Status", "Actions"].map(
-//                   (header) => (
-//                   <th
-//                     key={header}
-//                     className={`py-3 px-5 text-sm font-semibold text-left ${
-//                       darkMode ? "text-white" : "text-gray-900"
-//                     }`}
-//                   >
-//                     {header}
-//                   </th>
-//                 ))}
-//               </tr>
-//             </thead>
-//             <tbody>
-//               {console.log(filteredEmployees)}
-//               {filteredEmployees.map((emp, index) => (
-//                 <motion.tr
-//                   key={emp._id}
-//                   initial={{ opacity: 0, y: 10 }}
-//                   animate={{ opacity: 1, y: 0 }}
-//                   transition={{ delay: index * 0.05 }}
-//                   className={`border-t ${
-//                     darkMode
-//                       ? "border-gray-700 hover:bg-gray-700/20"
-//                       : "border-gray-200 hover:bg-gray-50"
-//                   }`}
-//                 >
-//                   <td className="py-3 px-5">
-//                     <div className="flex items-center">
-//                       <div className="flex-shrink-0 h-10 w-10">
-//                         {emp.profilePic ? (
-//                           <img
-//                             className="h-10 w-10 rounded-full border-2 border-white/20 shadow"
-//                             src={emp.profilePic}
-//                             alt={emp.name}
-//                           />
-//                         ) : (
-//                           <UserCircleIcon className="h-10 w-10 text-gray-400" />
-//                         )}
-//                       </div>
-//                       <div className="ml-4">
-//                         <div
-//                           className={`text-sm font-medium ${
-//                             darkMode ? "text-white" : "text-gray-900"
-//                           }`}
-//                         >
-//                           {emp.name}
-//                         </div>
-//                       </div>
-//                     </div>
-//                   </td>
-//                   <td className="py-3 px-5">
-//                     <div
-//                       className={`text-sm ${
-//                         darkMode ? "text-gray-300" : "text-gray-600"
-//                       }`}
-//                     >
-//                       {emp.email}
-//                     </div>
-//                   </td>
-//                   <td className="py-3 px-5">
-//                     <div
-//                       className={`text-sm ${
-//                         darkMode ? "text-gray-300" : "text-gray-600"
-//                       }`}
-//                     >
-//                       {emp.department}
-//                     </div>
-//                   </td>
-//                   <td className="py-3 px-5">
-//                     <span
-//                       className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getRoleBadge(emp.role)}`}
-//                     >
-//                       {emp.role}
-//                     </span>
-//                   </td>
-//                   <td className="py-3 px-5">
-//                     <span
-//                       className={`px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusBadge(emp.status)}`}
-//                     >
-//                       {emp.status}
-//                     </span>
-//                   </td>
-//                   <td className="py-3 px-5">
-//                     <div className="flex space-x-2">
-//                       {canManageEmployees && (
-//                         <>
-//                           <motion.button
-//                             whileHover={{ scale: 1.1 }}
-//                             onClick={() => handleEditEmployee(emp)}
-//                             className="p-1.5 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/30 rounded-lg"
-//                           >
-//                             <PencilIcon className="w-4 h-4" />
-//                           </motion.button>
-//                           <motion.button
-//                             whileHover={{ scale: 1.1 }}
-//                             onClick={() => handleDeleteEmployee(emp._id)}
-//                             className="p-1.5 text-red-600 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg"
-//                           >
-//                             <TrashIcon className="w-4 h-4" />
-//                           </motion.button>
-//                         </>
-//                       )}
-//                     </div>
-//                   </td>
-//                 </motion.tr>
-//               ))}
-//             </tbody>
-//           </table>
-//         </div>
-//       </div>
-
-//       {showModal && (
-//         <EmployeeModal
-//           isOpen={showModal}
-//           onClose={() => setShowModal(false)}
-//           onSave={handleSaveEmployee}
-//           employee={editingEmployee}
-//         />
-//       )}
-//     </div>
-//   );
-// };
-
-// export default EmployeeList;
-
 
 import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
@@ -434,8 +23,9 @@ import {
 import EmployeeModal from "../Modals/EmployeeModal";
 import { toast } from "react-toastify";
 import Loader from "../Loader/Loader";
-
+import data from "../Data/data.json";
 const EmployeeList = () => {
+
   const dispatch = useDispatch();
   const [showModal, setShowModal] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState(null);
@@ -454,7 +44,7 @@ const EmployeeList = () => {
   const { employees, loading, error } = useSelector((state) => state.employees);
   const { user } = useSelector((state) => state.auth);
   const { darkMode } = useSelector((state) => state.theme);
-  
+
   const canManageEmployees = user?.role === "admin" || user?.role === "manager";
 
   useEffect(() => {
@@ -488,12 +78,12 @@ const EmployeeList = () => {
     const matchesSearch = [emp?.name, emp?.email, emp?.department].some((field) =>
       field?.toLowerCase().includes(searchTerm.toLowerCase())
     );
-    
-    const matchesFilters = 
+
+    const matchesFilters =
       (!filters.department || emp.department === filters.department) &&
       (!filters.role || emp.role === filters.role) &&
       (!filters.status || emp.status === filters.status);
-    
+
     return matchesSearch && matchesFilters;
   });
 
@@ -517,10 +107,10 @@ const EmployeeList = () => {
   };
 
   const handleSaveEmployee = (employeeData) => {
-    const action = editingEmployee ? 
-      updateEmployee({ ...employeeData, id: editingEmployee._id }) : 
+    const action = editingEmployee ?
+      updateEmployee({ ...employeeData, id: editingEmployee._id }) :
       addEmployee(employeeData);
-    
+
     dispatch(action)
       .unwrap()
       .then(() => {
@@ -560,6 +150,10 @@ const EmployeeList = () => {
 
   if (loading) return <Loader />;
   if (error) return <div className="text-red-500 p-4">Error: {error}</div>;
+
+  if (user.role !== "ADMIN") {
+    return <Navigate to="/dashboard" />;
+  }
 
   return (
     <div className="space-y-6 px-4 md:px-6 lg:px-8 pb-8">
@@ -602,22 +196,20 @@ const EmployeeList = () => {
             placeholder="Search employees by name, email or department"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`block w-full pl-10 pr-3 py-2 border rounded-lg text-sm sm:text-base ${
-              darkMode
-                ? "bg-gray-800 border-gray-700 text-white placeholder-gray-400 focus:ring-indigo-500 focus:border-indigo-500"
-                : "bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:ring-indigo-500 focus:border-indigo-500"
-            } focus:outline-none focus:ring-2 shadow-sm`}
+            className={`block w-full pl-10 pr-3 py-2 border rounded-lg text-sm sm:text-base ${darkMode
+              ? "bg-gray-800 border-gray-700 text-white placeholder-gray-400 focus:ring-indigo-500 focus:border-indigo-500"
+              : "bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:ring-indigo-500 focus:border-indigo-500"
+              } focus:outline-none focus:ring-2 shadow-sm`}
           />
         </div>
 
         <div className="flex flex-col space-y-2">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className={`flex items-center space-x-2 text-sm font-medium px-3 py-2 rounded-lg w-max ${
-              darkMode
-                ? "text-gray-300 hover:bg-gray-700"
-                : "text-gray-600 hover:bg-gray-100"
-            }`}
+            className={`flex items-center space-x-2 text-sm font-medium px-3 py-2 rounded-lg w-max ${darkMode
+              ? "text-gray-300 hover:bg-gray-700"
+              : "text-gray-600 hover:bg-gray-100"
+              }`}
           >
             <FunnelIcon className="w-4 h-4" />
             <span>Filters</span>
@@ -635,9 +227,8 @@ const EmployeeList = () => {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.2 }}
-                className={`overflow-hidden rounded-lg p-4 space-y-3 ${
-                  darkMode ? "bg-gray-800" : "bg-gray-50"
-                }`}
+                className={`overflow-hidden rounded-lg p-4 space-y-3 ${darkMode ? "bg-gray-800" : "bg-gray-50"
+                  }`}
               >
                 <div className="flex flex-wrap gap-4">
                   <div className="flex-1 min-w-[200px]">
@@ -647,11 +238,10 @@ const EmployeeList = () => {
                     <select
                       value={filters.department}
                       onChange={(e) => setFilters({ ...filters, department: e.target.value })}
-                      className={`w-full rounded-md border text-sm ${
-                        darkMode
-                          ? "bg-gray-700 border-gray-600 text-white"
-                          : "bg-white border-gray-300 text-gray-900"
-                      } py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                      className={`w-full rounded-md border text-sm ${darkMode
+                        ? "bg-gray-700 border-gray-600 text-white"
+                        : "bg-white border-gray-300 text-gray-900"
+                        } py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                     >
                       <option value="">All Departments</option>
                       {departments.map((dept) => (
@@ -669,11 +259,10 @@ const EmployeeList = () => {
                     <select
                       value={filters.role}
                       onChange={(e) => setFilters({ ...filters, role: e.target.value })}
-                      className={`w-full rounded-md border text-sm ${
-                        darkMode
-                          ? "bg-gray-700 border-gray-600 text-white"
-                          : "bg-white border-gray-300 text-gray-900"
-                      } py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                      className={`w-full rounded-md border text-sm ${darkMode
+                        ? "bg-gray-700 border-gray-600 text-white"
+                        : "bg-white border-gray-300 text-gray-900"
+                        } py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                     >
                       <option value="">All Roles</option>
                       {roles.map((role) => (
@@ -691,11 +280,10 @@ const EmployeeList = () => {
                     <select
                       value={filters.status}
                       onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                      className={`w-full rounded-md border text-sm ${
-                        darkMode
-                          ? "bg-gray-700 border-gray-600 text-white"
-                          : "bg-white border-gray-300 text-gray-900"
-                      } py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+                      className={`w-full rounded-md border text-sm ${darkMode
+                        ? "bg-gray-700 border-gray-600 text-white"
+                        : "bg-white border-gray-300 text-gray-900"
+                        } py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500`}
                     >
                       <option value="">All Statuses</option>
                       {statuses.map((status) => (
@@ -726,7 +314,7 @@ const EmployeeList = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <motion.div 
+        <motion.div
           whileHover={{ y: -2 }}
           className={`rounded-xl p-4 shadow-sm ${darkMode ? "bg-gray-800" : "bg-white"}`}
         >
@@ -745,7 +333,7 @@ const EmployeeList = () => {
           </div>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           whileHover={{ y: -2 }}
           className={`rounded-xl p-4 shadow-sm ${darkMode ? "bg-gray-800" : "bg-white"}`}
         >
@@ -764,7 +352,7 @@ const EmployeeList = () => {
           </div>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           whileHover={{ y: -2 }}
           className={`rounded-xl p-4 shadow-sm ${darkMode ? "bg-gray-800" : "bg-white"}`}
         >
@@ -783,7 +371,7 @@ const EmployeeList = () => {
           </div>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           whileHover={{ y: -2 }}
           className={`rounded-xl p-4 shadow-sm ${darkMode ? "bg-gray-800" : "bg-white"}`}
         >
@@ -808,22 +396,19 @@ const EmployeeList = () => {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className={`flex flex-col items-center justify-center py-12 rounded-xl ${
-            darkMode ? "bg-gray-800" : "bg-gray-50"
-          }`}
+          className={`flex flex-col items-center justify-center py-12 rounded-xl ${darkMode ? "bg-gray-800" : "bg-gray-50"
+            }`}
         >
           <UsersIcon className="w-16 h-16 mb-4 text-gray-400" />
           <h3
-            className={`text-xl font-medium mb-2 ${
-              darkMode ? "text-white" : "text-gray-900"
-            }`}
+            className={`text-xl font-medium mb-2 ${darkMode ? "text-white" : "text-gray-900"
+              }`}
           >
             No employees found
           </h3>
           <p
-            className={`text-center max-w-md ${
-              darkMode ? "text-gray-400" : "text-gray-500"
-            }`}
+            className={`text-center max-w-md ${darkMode ? "text-gray-400" : "text-gray-500"
+              }`}
           >
             {searchTerm || filters.department || filters.role || filters.status
               ? "No employees match your search criteria"
@@ -849,11 +434,10 @@ const EmployeeList = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            className={`p-4 rounded-xl border shadow-sm ${
-              darkMode
-                ? "bg-gray-800 border-gray-700 hover:bg-gray-700/50"
-                : "bg-white border-gray-200 hover:bg-gray-50"
-            } transition-colors duration-200`}
+            className={`p-4 rounded-xl border shadow-sm ${darkMode
+              ? "bg-gray-800 border-gray-700 hover:bg-gray-700/50"
+              : "bg-white border-gray-200 hover:bg-gray-50"
+              } transition-colors duration-200`}
           >
             <div className="flex gap-3">
               <div className="flex-shrink-0">
@@ -870,9 +454,8 @@ const EmployeeList = () => {
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-start">
                   <h3
-                    className={`text-base font-semibold truncate ${
-                      darkMode ? "text-white" : "text-gray-900"
-                    }`}
+                    className={`text-base font-semibold truncate ${darkMode ? "text-white" : "text-gray-900"
+                      }`}
                   >
                     {emp.name}
                   </h3>
@@ -883,17 +466,15 @@ const EmployeeList = () => {
                   </span>
                 </div>
                 <p
-                  className={`text-sm truncate ${
-                    darkMode ? "text-gray-300" : "text-gray-600"
-                  }`}
+                  className={`text-sm truncate ${darkMode ? "text-gray-300" : "text-gray-600"
+                    }`}
                 >
                   {emp.email}
                 </p>
                 <div className="flex items-center justify-between mt-1">
                   <p
-                    className={`text-xs ${
-                      darkMode ? "text-gray-400" : "text-gray-500"
-                    }`}
+                    className={`text-xs ${darkMode ? "text-gray-400" : "text-gray-500"
+                      }`}
                   >
                     {emp.department}
                   </p>
@@ -930,9 +511,8 @@ const EmployeeList = () => {
       {/* Desktop View */}
       <div className="hidden md:block">
         <div
-          className={`rounded-xl overflow-hidden border shadow-sm w-full max-w-full ${
-            darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"
-          }`}
+          className={`rounded-xl overflow-hidden border shadow-sm w-full max-w-full ${darkMode ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"
+            }`}
         >
           <div className="p-4 border-b border-gray-200/20 dark:border-gray-700/30">
             <div className="flex items-center justify-between">
@@ -942,9 +522,8 @@ const EmployeeList = () => {
                 </div>
                 <div>
                   <h2
-                    className={`text-lg font-semibold ${
-                      darkMode ? "text-white" : "text-gray-900"
-                    }`}
+                    className={`text-lg font-semibold ${darkMode ? "text-white" : "text-gray-900"
+                      }`}
                   >
                     Employee Directory
                   </h2>
@@ -967,32 +546,31 @@ const EmployeeList = () => {
                 <tr>
                   {["Employee", "Email", "Department", "Role", "Status", "Actions"].map(
                     (header) => {
-                    const key = header.toLowerCase();
-                    const isSortable = ["employee", "email", "department", "role", "status"].includes(key);
-                    return (
-                      <th
-                        key={header}
-                        scope="col"
-                        className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${
-                          darkMode ? "text-gray-300" : "text-gray-500"
-                        } ${isSortable ? "cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700" : ""}`}
-                        onClick={() => isSortable && handleSort(key === "employee" ? "name" : key)}
-                      >
-                        <div className="flex items-center">
-                          {header}
-                          {isSortable && sortConfig.key === (key === "employee" ? "name" : key) && (
-                            <span className="ml-1">
-                              {sortConfig.direction === "ascending" ? (
-                                <ChevronUpIcon className="w-4 h-4" />
-                              ) : (
-                                <ChevronDownIcon className="w-4 h-4" />
-                              )}
-                            </span>
-                          )}
-                        </div>
-                      </th>
-                    );
-                  })}
+                      const key = header.toLowerCase();
+                      const isSortable = ["employee", "email", "department", "role", "status"].includes(key);
+                      return (
+                        <th
+                          key={header}
+                          scope="col"
+                          className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider ${darkMode ? "text-gray-300" : "text-gray-500"
+                            } ${isSortable ? "cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700" : ""}`}
+                          onClick={() => isSortable && handleSort(key === "employee" ? "name" : key)}
+                        >
+                          <div className="flex items-center">
+                            {header}
+                            {isSortable && sortConfig.key === (key === "employee" ? "name" : key) && (
+                              <span className="ml-1">
+                                {sortConfig.direction === "ascending" ? (
+                                  <ChevronUpIcon className="w-4 h-4" />
+                                ) : (
+                                  <ChevronDownIcon className="w-4 h-4" />
+                                )}
+                              </span>
+                            )}
+                          </div>
+                        </th>
+                      );
+                    })}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -1002,11 +580,10 @@ const EmployeeList = () => {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.03 }}
-                    className={`${
-                      darkMode
-                        ? "hover:bg-gray-700/20"
-                        : "hover:bg-gray-50"
-                    } transition-colors duration-150`}
+                    className={`${darkMode
+                      ? "hover:bg-gray-700/20"
+                      : "hover:bg-gray-50"
+                      } transition-colors duration-150`}
                   >
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
@@ -1021,11 +598,11 @@ const EmployeeList = () => {
                             <UserCircleIcon className="h-10 w-10 text-gray-400" />
                           )}
                         </div>
-                        <div className="ml-4">
+                        
+                         <div className="ml-4">
                           <div
-                            className={`text-sm font-medium ${
-                              darkMode ? "text-white" : "text-gray-900"
-                            }`}
+                            className={`text-sm font-medium ${darkMode ? "text-white" : "text-gray-900"
+                              }`}
                           >
                             {emp.name}
                           </div>
@@ -1034,18 +611,16 @@ const EmployeeList = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div
-                        className={`text-sm ${
-                          darkMode ? "text-gray-300" : "text-gray-600"
-                        }`}
+                        className={`text-sm ${darkMode ? "text-gray-300" : "text-gray-600"
+                          }`}
                       >
                         {emp.email}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div
-                        className={`text-sm ${
-                          darkMode ? "text-gray-300" : "text-gray-600"
-                        }`}
+                        className={`text-sm ${darkMode ? "text-gray-300" : "text-gray-600"
+                          }`}
                       >
                         {emp.department}
                       </div>
@@ -1111,3 +686,10 @@ const EmployeeList = () => {
 };
 
 export default EmployeeList;
+
+
+
+
+
+
+

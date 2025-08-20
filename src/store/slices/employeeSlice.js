@@ -9,7 +9,7 @@ export const getAllEmployees = createAsyncThunk(
     try {
       const token = localStorage.getItem("token");
 
-      const response = await axios.get("https://rwtempbackend-production.up.railway.app/api/users", {
+      const response = await axios.get("http://localhost:5173/dashboard/employees", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -32,7 +32,7 @@ export const uploadProfilePicture = createAsyncThunk(
       formData.append("media", file);
 
       const response = await axios.put(
-        `https://rwtempbackend-production.up.railway.app/api/users/profile/${userId}`,
+        `http://localhost:5173/api/employees/${userId}/profile-picture`,
         formData,
         {
           headers: {
@@ -58,7 +58,7 @@ export const updateEmployeeAPI = createAsyncThunk(
   async ({ id, data }, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("token");
-      const response = await axios.put(`https://rwtempbackend-production.up.railway.app/api/users/${id}`, data, {
+      const response = await axios.put(`http://localhost:5173/api/employees/${userId}/profile-picture`, data, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -79,7 +79,7 @@ export const createEmployeeAPI = createAsyncThunk(
     try {
       const token = localStorage.getItem("token");
       const response = await axios.post(
-        "https://rwtempbackend-production.up.railway.app/api/users",
+        "http://localhost:5173/api/employees/${userId}/profile-picture",
         data,
         {
           headers: {
@@ -100,7 +100,7 @@ export const deleteEmployeeAPI = createAsyncThunk(
   async (id, { rejectWithValue, dispatch }) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`https://rwtempbackend-production.up.railway.app/api/users/${id}`, {
+      await axios.delete(`http://localhost:5173/api/employees/${userId}/profile-picture`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

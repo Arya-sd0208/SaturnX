@@ -1,0 +1,158 @@
+[
+    {
+        "name": "Admin",
+        "email": "admin@gmail.com",
+        "password": "1234",
+        "department": "General",
+        "role": "ADMIN",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Arya Phunne",
+        "email": "aryaphunne.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Sanika Jaunjal",
+        "email": "sanikajaunjal.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Tanush Parate",
+        "email": "tanushparate.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Joel Abraham",
+        "email": "joelabraham.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Aditi Ikhar",
+        "email": "aditiikhar.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Ayush Chaudhary",
+        "email": "ayushchaudhary.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Ahefaz Sheikh",
+        "email": "ahefazsheikh.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Kshreya",
+        "email": "royalswebtech.kshreya@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Mahalle",
+        "email": "mahalle.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Srujal",
+        "email": "srujal.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    },
+    {
+        "name": "Anuja",
+        "email": "anuja.royalswebtech@gmail.com",
+        "password": "Royals@1234",
+        "department": "General",
+        "role": "EMPLOYEE",
+        "status": "Active",
+        "actions": [
+            "Edit",
+            "Delete",
+            "View"
+        ]
+    }
+]
